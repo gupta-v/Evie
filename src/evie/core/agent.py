@@ -17,6 +17,8 @@ class Agent:
             from evie.providers.gemini import GeminiProvider as P
         elif config.PROVIDER == "anthropic":
             from evie.providers.anthropic import AnthropicProvider as P
+        elif config.PROVIDER == "hermes":
+            from evie.providers.hermes import HermesProvider as P
         else:
             raise ValueError(f"unknown EVIE_PROVIDER: {config.PROVIDER}")
         self.provider = P(config.MODEL)

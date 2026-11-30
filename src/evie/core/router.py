@@ -27,6 +27,8 @@ _RULES: list[tuple[re.Pattern, str, "callable"]] = [
     (_rule(r"(?:volume\s+up|louder|turn\s+it\s+up)"), "music_volume_up", lambda m: {}),
     (_rule(r"(?:volume\s+down|quieter|softer|turn\s+it\s+down)"), "music_volume_down", lambda m: {}),
     (_rule(r"(?:shuffle)(?:\s+(?:the\s+)?(?:music|queue))?"), "music_shuffle", lambda m: {}),
+    # the clock is local: a model without a time tool spent 45 s looking for one
+    (_rule(r"(?:what(?:'?s|\s+is)\s+the\s+time|what\s+time\s+is\s+it)"), "get_time", lambda m: {}),
 ]
 
 

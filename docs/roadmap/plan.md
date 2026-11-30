@@ -9,7 +9,7 @@ Conventions: package `src/evie`, run `uv run evie`, test `uv run pytest`. A new 
 ## Step 0: Verify (done)
 - [x] Pipecat 1.16.0 installs on Python 3.12 / Windows. Python capped `<3.14`.
 - [x] Pipecat ships Groq STT, Google, Anthropic, Fish, Piper, Kokoro services, local and smallwebrtc transports, Silero VAD. No Edge TTS built in.
-- [ ] Still open: PyAudio / local audio on this PC, live latency, Fish free-tier limits, Hermes yes/no.
+- [ ] Still open: PyAudio / local audio on this PC, live latency, Fish free-tier limits. (Hermes: yes, decision 25.)
 
 ## Step 1: Text brain (done)
 - [x] `utils/config.py`, `core/registry.py`, `core/agent.py`, `core/main.py`, `providers/{gemini,anthropic}.py`, `tools/info/basic.py`. (Files were later regrouped into domain folders; see CLAUDE.md for the layout.)
@@ -78,7 +78,39 @@ Done when: with the ear running and a game open, "hey Jarvis, next song" works b
 Test early: mic shared with Discord, output device (headset vs speakers), Python cold-start time if the brain launches on demand.
 Licensing: write our own Rust against the openWakeWord spec (Apache-2.0 code). binoy's repo has no license, so use it as a design reference only. Pretrained model license unverified.
 
-## Step 5: Two-speed brain and notify
+## Step H: Hermes as brain (next)
+| # | Task | Files | Done when |
+|---|---|---|---|
+| H.1 | [x] Spike (one free model only): enable the API server (`API_SERVER_ENABLED`, `API_SERVER_KEY`), measure time to first text with 2-3 models | `scripts/hermes_spike.py` | Numbers recorded next to Gemini (~0.8 s first text) |
+| H.2 | [x] Limit the toolsets for `api_server`, `cron`, `telegram`; checked with `GET /v1/toolsets` and `hermes tools list` | Hermes config | No terminal or file tools listed |
+| H.3 | [ ] Spike (text streams: `message.delta`; approvals untested): does `/v1/runs` stream text and `approval.request` events? | script | A write is approved and denied from a script |
+| H.4 | [x] Provider: stream replies, keep one Hermes session id | `providers/hermes.py`, `core/agent.py`, `utils/config.py` | `EVIE_PROVIDER=hermes` answers by voice |
+| H.5 | [ ] MCP server over the registry (local HTTP, token, `readOnlyHint` from `risk`) | `services/mcp_server.py`, `pyproject.toml` | Hermes runs `music_play_song`; a write asks first |
+| H.6 | [ ] Spoken approval wired to the Runs approval endpoint | `core/agent.py` | "yes" runs it, "no" blocks it, silence does not run it |
+| H.8 | [x] Startup check: refuse Hermes if `/v1/toolsets` has a toolset outside the allowlist (decision 30) | `providers/hermes.py` | Test: `terminal` enabled means Evie will not use it |
+| H.9 | [ ] Set `approvals.mode` to `manual` (now `smart`) | Hermes config | Write asks every time |
+| H.10 | [ ] Spike: Hermes in Docker | | Voice turn, MCP tool and cron work from a container |
+| H.7 | [ ] Handbook: Hermes setup and new settings | `docs/handbook/` | A new user can follow it |
+
+Router stays in front, so "next" never reaches Hermes. Open: routed turns are not in Hermes history.
+
+## Step P: Pipecat voice loop (after H)
+| # | Task | Done when |
+|---|---|---|
+| P.1 | [ ] Add local audio transport (`pipecat-ai[local]`, PyAudio) and check it with the user's mics | Audio in and out on this PC |
+| P.2 | [ ] Pipeline: VAD, STT, router, Hermes, TTS; port the filters, bias prompt, name snapping and fallbacks from `services/voice/` | Same behaviour as today, stage timers kept |
+| P.3 | [ ] Barge-in (headset first) | Speaking over Evie stops it |
+| P.4 | [ ] Compare latency with the current loop before deleting it | Numbers in the status log |
+
+## Step 5: Cron, phone, heavy work
+Replaces the TaskManager and `notify()` plan for scheduled and phone work (decision 28).
+| # | Task | Done when |
+|---|---|---|
+| 5.1 | [ ] (2026-11-30: Telegram paired, round trip works, replies 7.4 s first and 3.0 s next on the free model; login autostart open) `hermes gateway` running at login; connect the phone platform | A test message arrives |
+| 5.2 | [ ] Cron job by voice ("remind me at 6") | It reaches the phone |
+| 5.3 | [ ] `run_claude_code(task, folder)`: write risk, argv only, no `--dangerously-skip-permissions` (decision 29) | A task starts after a "yes" |
+
+## Old step 5 (superseded, kept for reference)
 | # | Task | Files |
 |---|---|---|
 | 5.1 | TaskManager: record, JSON state, detached worker, cancel, list | `services/tasks.py` |
@@ -105,6 +137,10 @@ Done when: "any unread mail?" works.
 - One small test per non-trivial module.
 
 ## Status log
+- 2026-11-30: Hermes default set to `claude-sonnet-5-5` (Anthropic provider, `agent.reasoning_effort` medium) at the user's request. Through Evie, 3 short turns: first text 1.7, 0.9, 1.0 s; ~5.4k tokens per call, 99% cached after the first. Router now answers the time locally (a model without a clock tool took 45 s). 193 tests.
+- 2026-11-30: `EVIE_PROVIDER=hermes` built (`providers/hermes.py`) with the toolset check. Text mode verified, memory holds across turns; voice mode not yet tried. First text 12.7, 5.3, 3.0 s on `solar-mini4:free`; prompt ~3.4k tokens per call. Requests in the first ~30 s after gateway start fail with `runtime_draining`. STT and TTS unchanged (Evie's). 192 tests.
+- 2026-11-30: `scripts/hermes_spike.py` (model `upstage/solar-mini4:free`, 3 short prompts, once): gateway up 9.0 s; first text 4.1, 3.1, 1.3 s (Gemini today ~0.8 s); `/v1/runs` events `message.delta`, `run.completed`. Locked `api_server`, `cron`, `telegram` to web, memory, todo, session_search.
+- 2026-11-30: decided Hermes as brain, Pipecat for the voice loop, Hermes cron and messaging (decisions 25-29). Docs only, no code. Checked on this PC: Hermes v0.23.0 installed, gateway stopped, model `upstage/solar-mini4:free`, no cron jobs; `openai` present (via Pipecat), no PyAudio, no `mcp` package.
 - 2026-11-16: reply streaming. `agent.stream()` and `GeminiProvider.stream()` yield text as it is written; `tts.Speaker` speaks each finished sentence (or the first clause of a long one) while the model continues, and `core/main.py` prints and speaks together. First sound ~1.8 s on a long answer, first text ~0.8 s. Stage timers `[speech-to-text]` and `[brain]` print in voice mode.
 - 2026-11-16: Gemini free tier is ~5 requests/min per model; the SDK retried silently for 9-16 s then crashed. Now `attempts=1`, `EVIE_MODEL` is a comma fallback chain (429 sidelines a model for the time Google gives), and a failed turn is spoken as "My brain is busy" and removed from history.
 - 2026-11-16: speech in. On-device faster-whisper (`base`, multilingual, `EVIE_LANG=auto` limited to `EVIE_LANGS=en,hi`) first, Groq backup. Measured on a 1.9 s clip: base 0.3-0.7 s, small ~1-2 s (and writes Hindi in Devanagari), Groq ~0.4 s. Library artist/song names go to Whisper as a prompt. `scripts/stt_compare.py` compares engines on the user's own voice.

@@ -1,4 +1,8 @@
+import os
 from concurrent import futures
+
+# The user's .env must not pick the brain for tests (load_dotenv never overrides what is already set).
+os.environ["EVIE_PROVIDER"] = "gemini"
 
 import grpc
 import pytest

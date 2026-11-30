@@ -4,7 +4,7 @@
 ```
 mic, always open (sounddevice callback -> queue)
   -> Gate: loudness above threshold starts an utterance, ~0.7 s of quiet ends it ("[listening done]")
-  -> STT: faster-whisper on this PC (Groq if it fails)               "[speech-to-text 0.6s]"
+  -> STT: Groq Whisper (faster-whisper on this PC if it fails)               "[speech-to-text 0.6s]"
   -> print "You: ..." (flushed), then at once:
   -> fast router (local regex): match -> run the tool, reply with its text, no LLM
      no match -> Agent.stream -> Gemini (streaming; tools run between turns)   "[brain 1.0s]"
@@ -15,7 +15,20 @@ Planned: duck or pause termusic while listening and speaking; wake word or hotke
 heavy work handed to a background task ("on it") instead of answered inline.
 ```
 
-## Background task
+## Hermes (decided, not built; decisions 25-29)
+```
+Pipecat: mic -> VAD -> STT -> fast router -- match --> tool, speak result
+                                  |
+                               no match
+                                  v
+                 Hermes API server (127.0.0.1:8642) -> streamed reply -> TTS
+                                  |  tool call
+                                  v
+                 Evie MCP server -> ToolRegistry   (write: Hermes asks, spoken yes/no answers)
+hermes gateway: cron jobs -> phone messaging
+```
+
+## Background task (old plan, replaced by Hermes cron for scheduled and phone work)
 ```
 talker calls spawn_task(title, prompt)
   -> TaskManager: record {id, status, activity, progress, log}, JSON state

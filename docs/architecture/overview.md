@@ -1,6 +1,6 @@
 # Evie: Architecture Notes (draft v0)
 
-> These notes are the original design and research. For what is actually built and the current layout, see `.claude/CLAUDE.md` and `docs/decisions/decisions.md` (decisions 19-24). The Rust ear, Go gateway, React UI, Pipecat and MCP layers described below are later phases or were replaced.
+> These notes are the original design and research. For what is actually built and the current layout, see `.claude/CLAUDE.md` and `docs/decisions/decisions.md` (decisions 19-24). The Rust ear, Go gateway, React UI, Pipecat and MCP layers described below are later phases or were replaced. Since 2026-11-30 the target is Hermes as brain with Pipecat voice (decisions 25-29, [flow.md](flow.md)); the layout diagram and build order below predate that.
 
 ## Do we need MCP?
 
@@ -126,7 +126,7 @@ Python brain     Rust daemon          MCP servers
 Cutting scope: phases 1 and 2 are a usable Evie. Do not start Rust or Go in phase 1.
 
 ## Open questions
-- Brain: own LangGraph, or Hermes Agent as core? (Hermes not yet read.)
+- Brain: Hermes Agent (decision 25). Its model is still open.
 - LLM provider(s): Claude, Groq, Gemini, mix?
 - Windows only for v1?
 - Voice in v1, or text first?

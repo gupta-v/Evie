@@ -67,3 +67,9 @@ def test_a_provider_failure_is_spoken_not_a_crash(monkeypatch):
     import evie.providers.gemini as g
     monkeypatch.setattr(g, "GeminiProvider", Failing)
     assert "".join(agent_mod.Agent().stream("hi")) == agent_mod.BUSY
+
+
+def test_time_is_answered_without_the_model():
+    for said in ["What's the time now?", "what is the time", "Evie, what time is it?"]:
+        assert route(said) == ("get_time", {}), said
+    assert route("what time is it in London") is None

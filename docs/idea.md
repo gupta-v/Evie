@@ -16,7 +16,7 @@ Talk to it, it acts. Controls music (termusic), reads mail and calendar, browses
 - Quiet by default in games: audio only, no windows, no focus steal, no overlay, no input injection. Example: playing Valorant, say "hey Evie, do I have anything today?" and get a short spoken answer.
 
 ## Not now
-Wake word, memory, gesture control, ESP32 body, Go/Rust/React layers. See [roadmap](roadmap/roadmap.md).
+Wake word, gesture control, ESP32 body, Go/Rust/React layers. See [roadmap](roadmap/roadmap.md).
 
 ## Look
 Decide later. Naming inspiration: red/black Spider-Man suit.

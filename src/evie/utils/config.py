@@ -11,6 +11,8 @@ PROVIDER = os.getenv("EVIE_PROVIDER", "gemini").lower()
 _DEFAULT_MODEL = {"gemini": "gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.5-flash,gemini-2.5-flash", "anthropic": "claude-haiku-5-5"}
 MODEL = os.getenv("EVIE_MODEL") or _DEFAULT_MODEL.get(PROVIDER, "")
 
+HERMES_URL = os.getenv("EVIE_HERMES_URL") or "http://127.0.0.1:8642"  # Hermes API server (EVIE_PROVIDER=hermes)
+HERMES_API_KEY = os.getenv("HERMES_API_KEY") or None  # same value as API_SERVER_KEY in Hermes
 MAX_TOOL_TURNS = 5
 TERMUSIC_ADDR = os.getenv("TERMUSIC_ADDR", "[::1]:5101")
 TERMUSIC_AUTOSTART = os.getenv("TERMUSIC_AUTOSTART", "1") == "1"

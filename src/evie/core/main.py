@@ -75,7 +75,10 @@ def main():
         except (EOFError, KeyboardInterrupt):
             break
         if line:
-            say(agent, line, timed=voice)
+            try:
+                say(agent, line, timed=voice)
+            except KeyboardInterrupt:  # Ctrl+C while waiting for a reply quits quietly too
+                break
 
 
 if __name__ == "__main__":

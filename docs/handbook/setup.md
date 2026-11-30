@@ -52,3 +52,13 @@ Speak while it runs: the bar should jump well past the "speech above" number. If
 
 ## Not covered by the script
 It does not install uv, Python, git or termusic. It only reports what is missing.
+
+## Hermes as the brain (optional, early)
+
+1. Install [Hermes Agent](https://hermes-agent.nousresearch.com/docs/) and pick a model: `hermes model`.
+2. Lock its tools: `hermes tools disable --platform api_server terminal file code_execution browser delegation connections cronjob skills computer_use vision image_gen`. Evie refuses to start otherwise.
+3. `hermes config set API_SERVER_ENABLED true` and `hermes config set API_SERVER_KEY <long random text>`.
+4. Put `HERMES_API_KEY=<same text>` in Evie's `.env`.
+5. Run `hermes gateway run`, wait about 30 seconds (earlier requests fail with `runtime_draining`), then in PowerShell: `$env:EVIE_PROVIDER='hermes'; uv run evie --voice`.
+
+Hermes cannot use Evie's tools yet: only fixed commands (next, pause, volume) control the PC.
