@@ -4,6 +4,8 @@ Evie's tools are not connected to Hermes yet (plan H.5); the fast router still r
 """
 import datetime
 import json
+import shutil
+import subprocess
 import urllib.error
 import urllib.request
 import uuid
@@ -22,14 +24,18 @@ class HermesProvider:
             raise RuntimeError("EVIE_PROVIDER=hermes needs HERMES_API_KEY in .env (see docs/handbook/setup.md)")
         self.session = f"evie-{uuid.uuid4().hex}"
         try:
-            with self._open("/v1/toolsets") as r:
-                toolsets = json.load(r)["data"]
-        except urllib.error.URLError as e:
-            raise RuntimeError(f"cannot use Hermes at {config.HERMES_URL} ({e}). Is `hermes gateway run` up?") from e
+            toolsets = self._toolsets()
+        except urllib.error.URLError:
+            _start_gateway()
+            toolsets = self._toolsets()
         extra = sorted({t["name"] for t in toolsets if t["enabled"]} - ALLOWED_TOOLSETS)
         if extra:
             raise RuntimeError(f"refusing to use Hermes: turn these off first: "
                                f"hermes tools disable --platform api_server {' '.join(extra)}")
+
+    def _toolsets(self) -> list[dict]:
+        with self._open("/v1/toolsets") as r:
+            return json.load(r)["data"]
 
     def _open(self, path: str, body: dict | None = None):
         headers = {"Authorization": f"Bearer {config.HERMES_API_KEY}", "Content-Type": "application/json",
@@ -65,3 +71,17 @@ class HermesProvider:
 
     def respond(self, text: str) -> str | None:
         return "".join(self.stream(text)) or None
+
+
+def _start_gateway() -> None:
+    """Evie starts Hermes itself when it is not running; `ensure` returns once it can take a turn."""
+    hermes = shutil.which("hermes")
+    if not hermes:
+        raise RuntimeError("Hermes is not installed (see docs/handbook/setup.md), or set EVIE_PROVIDER=gemini.")
+    print("[starting Hermes...]", flush=True)
+    try:
+        done = subprocess.run([hermes, "gateway", "ensure", "--timeout", "90"], capture_output=True, timeout=120)
+    except subprocess.TimeoutExpired:
+        done = None
+    if done is None or done.returncode != 0:
+        raise RuntimeError("Hermes did not start. Try `hermes gateway run` to see why.")

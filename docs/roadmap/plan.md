@@ -137,6 +137,7 @@ Done when: "any unread mail?" works.
 - One small test per non-trivial module.
 
 ## Status log
+- 2026-12-03: login item removed at the user's request; Evie now starts the Hermes gateway itself (`hermes gateway ensure`, ~1.5 s when already up). Desktop and Start menu shortcut "Evie" opens voice mode.
 - 2026-12-03: fuzzy app names (stdlib `difflib`, like Eva's fuzzywuzzy): misheard "gost of tsushima", "valorent", "what s app", "discort" open the right app; cutoff 0.85 so "photoshop" does not open Photos.
 - 2026-12-03: Hermes gateway starts at login (Startup folder item `Hermes_Gateway.vbs`, no admin). Evie says "One moment." when a reply takes over 2.5 s. `list_apps` lists installed apps and games. 214 tests.
 - 2026-12-03: file tools (find, open, read, send to phone). `pypdf` added.

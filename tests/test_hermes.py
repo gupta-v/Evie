@@ -40,3 +40,25 @@ def test_streams_text_and_sends_only_the_new_message(monkeypatch):
     assert list(provider.stream("hello")) == ["Hi ", "there"]
     assert [m["role"] for m in json.loads(sent[-1].data)["messages"]] == ["system", "user"]
     assert sent[-1].get_header("X-hermes-session-id") == provider.session
+
+
+def test_starts_hermes_when_it_is_not_running(monkeypatch):
+    import subprocess
+    up, started = [False], []
+
+    def urlopen(request, timeout):
+        if not up[0]:
+            raise hermes.urllib.error.URLError("refused")
+        return io.BytesIO(json.dumps({"data": [{"name": "web", "enabled": True}]}).encode())
+
+    def run(argv, **kw):
+        started.append(argv[1:3])
+        up[0] = True
+        return subprocess.CompletedProcess(argv, 0)
+
+    monkeypatch.setattr(config, "HERMES_API_KEY", "k")
+    monkeypatch.setattr(hermes.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(hermes.shutil, "which", lambda n: "hermes.exe")
+    monkeypatch.setattr(hermes.subprocess, "run", run)
+    hermes.HermesProvider("")
+    assert started == [["gateway", "ensure"]]

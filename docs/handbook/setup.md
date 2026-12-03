@@ -59,7 +59,7 @@ It does not install uv, Python, git or termusic. It only reports what is missing
 2. Lock its tools: `hermes tools disable --platform api_server terminal file code_execution browser delegation connections cronjob skills computer_use vision image_gen`. Evie refuses to start otherwise.
 3. `hermes config set API_SERVER_ENABLED true` and `hermes config set API_SERVER_KEY <long random text>`.
 4. Put `HERMES_API_KEY=<same text>` in Evie's `.env`.
-5. Start it at every login: `hermes gateway install --start-now --start-on-login` (without admin rights it uses your Startup folder). Or run `hermes gateway run` by hand. Wait about 30 seconds (earlier requests fail with `runtime_draining`), then in PowerShell: `$env:EVIE_PROVIDER='hermes'; uv run evie --voice`.
+5. Nothing to start by hand: Evie runs `hermes gateway ensure` when Hermes is not up (a few seconds, once). It keeps running after Evie closes, until you sign out or run `hermes gateway stop`. If you start it yourself with `hermes gateway run`, wait about 30 seconds (earlier requests fail with `runtime_draining`), then in PowerShell: `$env:EVIE_PROVIDER='hermes'; uv run evie --voice`.
 
 Evie's tools (weather, clock, music, apps, websites, clipboard, "text me"): `hermes mcp add evie --command <Evie folder>\.venv\Scripts\python.exe --args -m evie.mcp_server`, then `hermes config set mcp_servers.evie.trust untrusted`, `hermes config set tools.tool_search.enabled off`, and restart the gateway.
 
