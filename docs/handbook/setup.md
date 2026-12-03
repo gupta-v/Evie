@@ -63,6 +63,8 @@ It does not install uv, Python, git or termusic. It only reports what is missing
 
 Evie's tools (weather, clock, music, apps, websites, clipboard, "text me"): `hermes mcp add evie --command <Evie folder>\.venv\Scripts\python.exe --args -m evie.mcp_server`, then `hermes config set mcp_servers.evie.trust untrusted`, `hermes config set tools.tool_search.enabled off`, and restart the gateway.
 
+Browser control (optional): `hermes mcp add playwright --command npx --args -y @playwright/mcp@0.0.86 --isolated --executable-path <path to brave.exe>`, then allow only safe tools with `hermes config set mcp_servers.playwright.tools.include '["browser_navigate","browser_navigate_back","browser_snapshot","browser_find","browser_click","browser_type","browser_press_key","browser_select_option","browser_hover","browser_tabs","browser_wait_for","browser_handle_dialog","browser_close"]'`.
+
 Keep these tools off the phone and scheduled jobs: add `no_mcp` to `platform_toolsets.telegram` and `platform_toolsets.cron` in Hermes' config. (`hermes tools list` still shows `evie` there.)
 
 "Text me" needs `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` (your own chat id) in `.env`. Evie asks first and sends after you say yes. Do not add other MCP servers to this Hermes: Evie's safety check cannot see them.

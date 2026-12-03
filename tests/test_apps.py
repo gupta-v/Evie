@@ -104,3 +104,22 @@ def test_bare_domains_with_paths_get_https_but_junk_does_not(browser):
 
 def test_windows_terminal_finds_the_app_listed_as_terminal():
     assert [a.name for a in apps.find("Windows Terminal", [App("Terminal", "x"), App("Notepad", "y")])] == ["Terminal"]
+
+
+def test_search_opens_brave_with_the_query_as_one_argument(monkeypatch, tmp_path):
+    from evie.tools.system import apps as tools
+    exe = tmp_path / "BraveSoftware/Brave-Browser/Application/brave.exe"
+    exe.parent.mkdir(parents=True)
+    exe.touch()
+    started = []
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    monkeypatch.setattr(tools.subprocess, "Popen", lambda argv: started.append(argv))
+    out = registry.call("search_in_browser", {"query": "panchayat season 4 & more", "browser": "brave"})
+    assert out == "searching panchayat season 4 & more in Brave"
+    assert started == [[str(exe), "https://search.brave.com/search?q=panchayat+season+4+%26+more"]]
+
+
+def test_missing_browser_is_said_not_crashed(monkeypatch, tmp_path):
+    for var in ("LOCALAPPDATA", "PROGRAMFILES", "PROGRAMFILES(X86)"):
+        monkeypatch.setenv(var, str(tmp_path))
+    assert "isn't installed" in registry.call("open_website", {"url": "youtube.com", "browser": "chrome"})

@@ -15,7 +15,7 @@ from evie.core import pending, registry
 
 # left out: clearing the queue, stopping the player, and online song search (it needs Evie's own voice)
 EXPOSED = {
-    "get_time", "get_weather", "open_app", "open_website", "copy_to_clipboard", "send_to_my_phone",
+    "get_time", "get_weather", "open_app", "open_website", "search_in_browser", "copy_to_clipboard", "send_to_my_phone", "run_claude_code", "claude_code_status",
     "music_play", "music_pause", "music_next", "music_previous", "music_status", "music_queue", "music_shuffle",
     "music_play_song", "music_queue_song", "music_play_track", "music_volume_up", "music_volume_down",
     "music_set_volume",

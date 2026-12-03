@@ -67,7 +67,7 @@ Design: a small always-on Rust "ear" detects the wake word and records the utter
 | 4.1 | Write the protocol doc | `docs/architecture/protocol.md` |
 | 4.2 | Python voice gateway: WebSocket server, Groq Whisper STT (`GROQ_API_KEY`), router then agent, TTS (custom Edge service, Piper fallback), plays reply | `voice/gateway.py`, `voice/stt.py`, `voice/tts.py` |
 | 4.3 | Test client: push-to-talk script that speaks the same protocol (proves the brain by voice with no Rust) | `scripts/ptt_client.py` |
-| 4.4 | Duck or pause termusic while listening and speaking | `services/termusic.py` |
+| 4.4 | [x] (pause, 2026-12-03: `services/music/duck.py`) Duck or pause termusic while listening and speaking | `services/termusic.py` |
 | 4.5 | Rust ear: cpal mic, openWakeWord via `ort`, Silero VAD, record utterance, WebSocket client | `ear/` (Rust crate) |
 | 4.6 | Tray icon, autostart at login, single instance; ear launches the Python brain on demand and stops it when idle (optional) | `ear/` |
 | 4.7 | Gaming mode: short replies, no automation tools, no windows or focus steal | `config.py` |
@@ -108,7 +108,7 @@ Replaces the TaskManager and `notify()` plan for scheduled and phone work (decis
 |---|---|---|
 | 5.1 | [ ] (2026-11-30: Telegram paired, round trip works, replies 7.4 s first and 3.0 s next on the free model; login autostart open) `hermes gateway` running at login; connect the phone platform | A test message arrives |
 | 5.2 | [ ] Cron job by voice ("remind me at 6") | It reaches the phone |
-| 5.3 | [ ] `run_claude_code(task, folder)`: write risk, argv only, no `--dangerously-skip-permissions` (decision 29) | A task starts after a "yes" |
+| 5.3 | [x] (2026-12-03, `tools/system/coding.py`) `run_claude_code(task, folder)`: write risk, argv only, no `--dangerously-skip-permissions` (decision 29) | A task starts after a "yes" |
 
 ## Old step 5 (superseded, kept for reference)
 | # | Task | Files |
@@ -137,6 +137,7 @@ Done when: "any unread mail?" works.
 - One small test per non-trivial module.
 
 ## Status log
+- 2026-12-03: `search_in_browser` and a browser choice for `open_website`; music pauses while the user talks (`services/music/duck.py`); `run_claude_code` (asks first, opens Windows Terminal) with per-session hooks that text the phone on finish or permission requests (`evie/claude_hook.py`) and `claude_code_status` (reads the session log). Playwright MCP added to Hermes for browser control (13 safe tools, separate Brave profile, voice only), verified on Wikipedia. Fixed: config now loads Evie's own `.env` from any folder. 207 tests.
 - 2026-12-01: user sent several messages to their phone by voice. Found: the model said a message was sent while it was still waiting for approval; Evie now says it is not done unless the reply asks. Wider spoken yes. Itinerary turns took 5-14 s with no sound (open).
 - 2026-11-30: Hermes gets 19 of Evie's tools (voice only; off for Telegram and cron). `send_to_my_phone` asks first: verified up to the question and a "no" (5.2 s to answer). A real send, and apps and music through Hermes, not yet run. 197 tests.
 - 2026-11-30: Hermes now gets context each turn (date, home city, India, input is speech so words may be misheard). Goa is pinned in `weather.py` (the geocoder gave Genoa, Italy). Leading blank lines dropped. 195 tests.

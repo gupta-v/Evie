@@ -1,8 +1,11 @@
 """Open installed Windows apps by name, and web pages in the default browser."""
+import os
 import re
+import subprocess
 import webbrowser
-from typing import Annotated
-from urllib.parse import urlparse
+from pathlib import Path
+from typing import Annotated, Literal
+from urllib.parse import quote_plus, urlparse
 
 from pydantic import Field
 
@@ -12,6 +15,34 @@ from evie.utils.text import words
 
 NOT_A_URL = "That isn't a web address I can open."
 _BARE_DOMAIN = re.compile(r"^(?:[\w-]+\.)+[a-z]{2,}(?::\d+)?(?:[/?#]\S*)?$", re.I)  # youtube.com, x.org/a?b=c
+# usual install places; shortcut: no registry lookup, add a path if a browser is installed elsewhere
+_BROWSERS = {
+    "brave": [r"BraveSoftware\Brave-Browser\Application\brave.exe"],
+    "chrome": [r"Google\Chrome\Application\chrome.exe"],
+    "edge": [r"Microsoft\Edge\Application\msedge.exe"],
+}
+_SEARCH = {"brave": "https://search.brave.com/search?q=", "default": "https://www.google.com/search?q="}
+
+
+def _browser_exe(name: str) -> str | None:
+    roots = [os.environ.get(v) for v in ("LOCALAPPDATA", "PROGRAMFILES", "PROGRAMFILES(X86)")]
+    for rel in _BROWSERS.get(name, []):
+        for root in filter(None, roots):
+            if (Path(root) / rel).is_file():
+                return str(Path(root) / rel)
+    return None
+
+
+def _open(url: str, browser: str) -> str | None:
+    """Open an already checked http(s) url; an error to speak, or None."""
+    if browser == "default":
+        webbrowser.open(url)
+        return None
+    exe = _browser_exe(browser)
+    if not exe:
+        return f"{browser.title()} isn't installed where I can find it."
+    subprocess.Popen([exe, url])  # argv list: the url is one argument, never shell text
+    return None
 
 
 @tool
@@ -39,7 +70,8 @@ def open_app(name: Annotated[str, Field(min_length=1)]) -> str:
 
 
 @tool
-def open_website(url: Annotated[str, Field(min_length=4)]) -> str:
+def open_website(url: Annotated[str, Field(min_length=4)],
+                 browser: Literal["default", "brave", "chrome", "edge"] = "default") -> str:
     """Open a web page in the user's default browser. Use this for websites and web apps such as Gmail
     (https://mail.google.com), Google Calendar (https://calendar.google.com), YouTube or GitHub, only when
     the user asks to open or see a page. Never use it to answer a question or run a search: use web_search.
@@ -47,6 +79,7 @@ def open_website(url: Annotated[str, Field(min_length=4)]) -> str:
 
     Args:
         url: The full http or https address to open.
+        browser: Only when the user names a browser, for example Brave. Otherwise default.
     """
     text = url.strip()
     if "://" not in text:
@@ -60,5 +93,19 @@ def open_website(url: Annotated[str, Field(min_length=4)]) -> str:
         return NOT_A_URL
     if u.scheme not in ("http", "https") or not u.hostname:  # model text must never launch other protocols
         return NOT_A_URL
-    webbrowser.open(u.geturl())  # the user's default browser
-    return f"opening {u.hostname}"
+    return _open(u.geturl(), browser) or f"opening {u.hostname}"
+
+
+@tool
+def search_in_browser(query: Annotated[str, Field(min_length=1, max_length=300)],
+                      browser: Literal["default", "brave", "chrome", "edge"] = "default") -> str:
+    """Open a search results page in a browser so the user can look at it, when they ask to search
+    or find something in a browser, for example "search Panchayat on Brave". To answer a question
+    yourself, use web_search instead.
+
+    Args:
+        query: What to search for, as the user said it.
+        browser: Only when the user names a browser, for example Brave. Otherwise default.
+    """
+    url = _SEARCH.get(browser, _SEARCH["default"]) + quote_plus(query)
+    return _open(url, browser) or f"searching {query}" + (f" in {browser.title()}" if browser != "default" else "")

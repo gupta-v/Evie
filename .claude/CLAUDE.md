@@ -7,20 +7,21 @@ You talk, it acts: controls music (termusic), answers questions (weather, Wikipe
 
 Why it exists: the user's earlier attempts (Eva, EDITH, Senku) are hardcoded command chains or text-only. Evie combines a real voice pipeline, an instant path for fixed commands, an LLM brain for the rest, and a safety gate on anything that writes, sends or deletes.
 
-## Status (2026-11-16): working MVP, voice loop built, tuning in progress
-Repo: github.com/gupta-v/Evie. Work happens on **`dev`** (PR #1 `dev` -> `main` is open; `main` holds only an empty README until it is merged). Local `master` is stale, ignore it. 190 tests pass.
+## Status (2026-12-03): Hermes is the brain, voice loop and tools working
+Repo: github.com/gupta-v/Evie. Work happens on **`dev`** (PR #1 `dev` -> `main` is open; `main` holds only an empty README until it is merged). Local `master` is stale, ignore it. 207 tests pass.
 
 Built and verified live:
 - **Text and voice REPL** (`uv run evie`, `uv run evie --voice`). Voice is hands-free: the mic stays open, no key press, no wake word yet.
 - **Voice turn:** mic -> loudness gate -> speech-to-text -> print "You:" -> router or brain -> reply streams out printed **and spoken at the same time**. Timers are printed per stage.
 - **STT:** Groq cloud Whisper (`large-v3-turbo`, ~0.4 s, keys rotate on rate limit) first, on-device `faster-whisper` `base` as backup (decision 20: chosen from `scripts/stt_compare.py` on the user's voice; local base was clearly worse). A prompt of example commands plus library names biases Whisper, and `library.correct()` snaps near-miss names ("Anubjain") to the library's spelling. Hinglish works (language auto).
 - **TTS:** local Kokoro (`af_sarah`, int8 ONNX) first, Edge neural voices as fallback. Reply is spoken sentence by sentence (long sentences from the first comma) while still being written.
-- **Brain:** Gemini (streaming) with a model fallback chain, because the free tier allows ~5 requests/min per model. Claude provider exists but is untested (no API credit) and not streaming.
-- **Tools:** music (termusic over gRPC: playback, volume, songs by name, online search/download through termusic's own `s` UI), weather, web search, Wikipedia, open app, open website, time, clipboard.
+- **Brain:** `EVIE_PROVIDER=hermes` (set in `.env`): Hermes Agent's local API server (`127.0.0.1:8642`), running Claude Sonnet 5.5 on the user's own Claude Pro login (their choice, personal use; billing unchecked). `hermes gateway run` must be up (~30 s to be ready; not autostarted yet). Gemini (`EVIE_PROVIDER=gemini`) stays as fallback. See decisions 25-30 and `docs/handbook/setup.md`.
+- **Hermes:** gets Evie's tools from `src/evie/mcp_server.py` (stdio, explicit `EXPOSED` list) and Playwright MCP for a separate Brave window (13 allowed tools). Hermes' own terminal/file/code/browser toolsets are off for `api_server`, `telegram`, `cron`; MCP servers are off for `telegram` and `cron` (`no_mcp`). The phone bot (Telegram) only has web, memory, todo. Write tools never run in Hermes' process: `core/pending.py` hands them to Evie, which asks and runs them after a spoken yes.
+- **Tools:** music (termusic over gRPC: playback, volume, songs by name, online search/download through termusic's own `s` UI), weather, web search, Wikipedia, open app, open website (browser choice), search in browser, time, clipboard, `send_to_my_phone` (owner's Telegram only, asks first), `run_claude_code` (asks first; per-session hooks text the phone), `claude_code_status`. Music pauses while the user talks (`services/music/duck.py`).
 - **Fast router** (`core/router.py`): exact short commands ("next", "pause", "volume 40", "louder") run the tool with no LLM.
 - **Safety:** read-only by default; write tools return NEEDS_APPROVAL and the next "yes" runs them.
 
-Not built: wake word, pausing music while listening, gaming mode, SQLite store, background tasks and ntfy (step 5), Gmail/Calendar MCP (step 6), Rust "ear", Piper fallback, history cap, `run_claude_code` tool. See Next steps.
+Not built: wake word, gaming mode, Hermes cron reminders, gateway autostart, Gmail/Calendar MCP (step 6), Pipecat loop (decision 26), song download through Hermes, Rust "ear", Piper fallback. See Next steps.
 
 ## Read first
 - `docs/handbook/`: setup, usage, settings (every env var), troubleshooting. Written for a new user, accurate to the code.
@@ -34,7 +35,7 @@ Not built: wake word, pausing music while listening, gaming mode, SQLite store, 
 uv sync                                   # close any running Evie first (Windows locks evie.exe)
 uv run python scripts/voice_setup.py      # downloads Kokoro + Whisper models into models/, checks keys, mic, tools
 uv run evie            # text      uv run evie --voice   # talk
-uv run pytest          # 190 tests, no network, no real windows or processes
+uv run pytest          # 207 tests, no network, no real windows or processes
 ```
 Scripts: `voice_setup.py`, `mic_check.py` (live level meter + verdict), `voices_demo.py`, `stt_compare.py` (compare speech engines on the user's voice). Settings are env vars read in `utils/config.py`, listed in `docs/handbook/settings.md`. Debug: `EVIE_DEBUG=1` prints each tool call and brain errors.
 
@@ -83,9 +84,9 @@ Tools know nothing about the agent or voice code. A new tool = a function with `
 
 ## Next steps (suggested order)
 1. Check the STT accuracy now (Groq first + name snapping) on the user's voice; names not in the library are still guesses. Ideas if still weak: a wake word so less audio is sent, Groq `whisper-large-v3`, a bigger on-device model on GPU.
-2. Pause/duck termusic while listening and speaking (roadmap 4.4); music through speakers is picked up as speech.
+2. Hermes gateway autostart (`hermes gateway install`); a short spoken "one moment" for slow turns (5-14 s seen); Hermes cron reminders to the phone.
 3. Cap conversation history (grows without limit); record routed turns in history.
 4. Wake word or a hotkey (decision 9 and 13: Rust ear with openWakeWord), plus a mute switch.
 5. Gaming mode (1b.5): no window-opening tools, short replies.
 6. Step 5 (TaskManager, notify/ntfy) and step 6 (Gmail/Calendar MCP).
-7. Smaller: router patterns ("volume up N", mute, "open <app>"), `run_claude_code(task, folder)` tool (design in roadmap), Claude provider streaming, Piper fallback TTS, TAVILY key for fast web search.
+7. Smaller: router patterns ("volume up N", mute, "open <app>"), Claude provider streaming, Piper fallback TTS, TAVILY key for fast web search.

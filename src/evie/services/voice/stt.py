@@ -133,11 +133,13 @@ def _mic_blocks():
     return _mic.blocks()
 
 
-def record(max_seconds: float = 20, wait_seconds: float | None = 8, quiet_seconds: float = 0.7, blocks=None) -> bytes:
+def record(max_seconds: float = 20, wait_seconds: float | None = 8, quiet_seconds: float = 0.7, blocks=None,
+           on_speech=None) -> bytes:
     """Raw 16 kHz mono int16 PCM of one utterance (at most `max_seconds` long); b'' if nobody spoke or
     it was only a blip. Waits `wait_seconds` for speech to start (None = forever).
     Raises SttError if the mic stalls or gives only silence for 5 s (a muted or mis-switched Bluetooth
-    headset does this): the caller reopens it. `blocks` is an iterable of int16 arrays (tests)."""
+    headset does this): the caller reopens it. `blocks` is an iterable of int16 arrays (tests).
+    `on_speech()` is called when speech starts (Evie pauses music then)."""
     from collections import deque
 
     import numpy as np
@@ -157,6 +159,8 @@ def record(max_seconds: float = 20, wait_seconds: float | None = 8, quiet_second
         if gate.spoke:
             if not was_speaking:
                 chunks.extend(preroll)
+                if on_speech:
+                    on_speech()
             chunks.append(block.tobytes())
             recent.append(rms)
             if len(recent) == recent.maxlen and np.std(recent) < STEADY_VARIATION * np.mean(recent):

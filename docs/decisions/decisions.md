@@ -41,6 +41,10 @@ Update to 27 (2026-11-30): built as a **stdio** server (`src/evie/mcp_server.py`
 
 Update to 27 and 30 (2026-11-30): Hermes now gets music, apps, websites, clipboard and `send_to_my_phone` too. `send_to_my_phone` reaches only the owner's chat and is a write: Evie asks and sends after a spoken yes. The MCP server never runs a write; it files the request (`core/pending.py`) and Evie's process runs it. This replaces the Runs-API approval idea. The `evie` server is off for `telegram` and `cron`, so the phone cannot control the PC.
 
+Browser control (2026-12-03): Playwright MCP 0.0.86 (Microsoft) added to Hermes, voice only (`no_mcp` keeps it off Telegram and cron), Brave with `--isolated` (in-memory profile, no saved logins). Only 13 action tools are allowed via `tools.include`; `browser_run_code_unsafe`, `browser_evaluate`, `browser_file_upload`, `browser_drop`, network and console tools are left out. Hermes' own browser toolset stays off: its `browser_exec` runs model-written Python on the PC. Clicks and typing run without a spoken yes. Also new: `search_in_browser`, `run_claude_code` (write: asks first), music pauses while the user talks (`EVIE_PAUSE_MUSIC`).
+
+Claude Code monitoring (2026-12-03): `claude_code_status` reads the newest session log for a project (read-only). Sessions started by `run_claude_code` get `--settings` with Stop and Notification hooks that text the owner's phone (`evie.claude_hook`); the user's global Claude Code settings are not changed. Answering Claude's permission prompts stays in the terminal.
+
 ## Open questions
 
 | Question | Leaning | Blocks |

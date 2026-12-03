@@ -9,14 +9,14 @@ from evie.services.voice import tts
 _last_error: list[str | None] = [None]
 
 
-def listen() -> str:
+def listen(on_speech=None) -> str:
     """Wait (no key press) until speech starts, record it, return what was said ('' if it was noise).
     Prints each stage as it happens: listening, listening done, how long speech-to-text took, then the words."""
     from evie.services.voice import stt
 
     print("[listening...]", flush=True)
     try:
-        pcm = stt.record(wait_seconds=None)
+        pcm = stt.record(wait_seconds=None, on_speech=on_speech)
         if not pcm:
             return ""
         print("[listening done]", flush=True)
@@ -69,9 +69,14 @@ def main():
 
         stt.warm_up()
     print("Evie voice mode: just talk. Ctrl+C to quit." if voice else "Evie text mode. Ctrl+C to quit.")
+    duck = None
+    if voice and config.PAUSE_MUSIC:
+        from evie.services.music.duck import Duck
+
+        duck = Duck()
     while True:
         try:
-            line = listen() if voice else input("> ").strip()
+            line = listen(duck.hold if duck else None) if voice else input("> ").strip()
         except (EOFError, KeyboardInterrupt):
             break
         if line:
@@ -79,6 +84,8 @@ def main():
                 say(agent, line, timed=voice)
             except KeyboardInterrupt:  # Ctrl+C while waiting for a reply quits quietly too
                 break
+        if duck:
+            duck.release(line)
 
 
 if __name__ == "__main__":

@@ -4,7 +4,8 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-load_dotenv()
+# Evie's own .env, also when started from another folder (Claude Code hooks run in the project's)
+load_dotenv(Path(__file__).resolve().parents[3] / ".env")
 
 PROVIDER = os.getenv("EVIE_PROVIDER", "gemini").lower()
 # Gemini free tier allows ~5 requests a minute per model; a comma list lets Evie move to the next model when one is limited
@@ -15,6 +16,10 @@ HERMES_URL = os.getenv("EVIE_HERMES_URL") or "http://127.0.0.1:8642"  # Hermes A
 HERMES_API_KEY = os.getenv("HERMES_API_KEY") or None  # same value as API_SERVER_KEY in Hermes
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN") or None
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID") or None  # the owner's chat: the only place Evie sends to
+# pause termusic while the user talks and Evie answers; turn off when music plays through speakers
+# (the music itself then starts a turn, pausing and resuming over and over)
+PAUSE_MUSIC = os.getenv("EVIE_PAUSE_MUSIC", "1") == "1"
+PROJECTS_DIR = Path(os.getenv("EVIE_PROJECTS_DIR") or "C:/Projects")  # where run_claude_code looks for projects
 MAX_TOOL_TURNS = 5
 TERMUSIC_ADDR = os.getenv("TERMUSIC_ADDR", "[::1]:5101")
 TERMUSIC_AUTOSTART = os.getenv("TERMUSIC_AUTOSTART", "1") == "1"

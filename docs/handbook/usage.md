@@ -1,14 +1,15 @@
 # Using Evie
 
-Talk or type naturally. Short fixed commands are handled instantly without the AI; everything else goes to the AI, which picks a tool.
+Talk or type naturally. Short fixed commands are handled instantly without the AI; everything else goes to the AI (Hermes with Claude, or Gemini; see setup), which picks a tool.
 
 ## Instant commands (no AI, no delay)
-"next", "previous", "pause", "resume", "volume 40", "louder", "quieter", "shuffle". Only these whole phrases. "play hola amigo" or "next song by X" go to the AI.
+"next", "previous", "pause", "resume", "volume 40", "louder", "quieter", "shuffle", "what's the time". Only these whole phrases. "play hola amigo" or "next song by X" go to the AI.
 
 ## Music
 - "Play <song>" or "queue <song>": looks in your music folder first (`EVIE_MUSIC_DIR`, default `~/Music`).
 - Not in the library: Evie offers to search online. She reads the first few results aloud, you say a number, termusic downloads it, then it plays.
 - "What's playing", "what's in the queue", "clear the queue", "stop termusic".
+- Music pauses while you talk and Evie answers, then resumes (unless you asked to pause or stop). Turn off with `EVIE_PAUSE_MUSIC=0` if music plays through speakers.
 
 ## Answers
 - Weather: "what's the weather", "will it rain in Pune tonight". Default city is `EVIE_LOCATION` (Mumbai).
@@ -17,7 +18,11 @@ Talk or type naturally. Short fixed commands are handled instantly without the A
 
 ## Doing things on the PC
 - "Open WhatsApp", "open Spotify": opens any installed app by its Start menu name.
-- "Open gmail.com": opens a link in your default browser.
+- "Open gmail.com": opens a link in your default browser. "Open YouTube in Brave" picks a browser.
+- "Search Panchayat on Brave": opens a search results page.
+- "In the browser, go to Wikipedia and search X" (Hermes with browser control only): Evie drives a separate Brave window with no saved logins: opens pages, clicks, types, reads, closes. It cannot see your own Brave tabs.
+- "Text me a Goa itinerary": Evie writes it, asks "Should I text it to you now?", and sends it to your own Telegram after you say yes. It can only reach you.
+- "Start Claude Code in the Evie project and plan a login page": asks first, then opens Windows Terminal in that folder (`EVIE_PROJECTS_DIR`) running Claude Code. Your phone gets a Telegram message when it finishes or needs your permission. "What's Claude doing in Evie?" reads its progress. Approve its prompts in the terminal.
 - "Text my friend that it will be cold tonight": Evie drafts the message, puts it on your **clipboard**, and tells you. You paste and send it yourself. Evie never types into other windows and never sends messages.
 
 ## Safety
@@ -26,4 +31,4 @@ Talk or type naturally. Short fixed commands are handled instantly without the A
 - Tool arguments are never put into shell strings, and Evie never runs with permission checks disabled.
 
 ## Not built yet
-Wake word (voice mode listens all the time and answers anything it hears; there is no wake word yet), pausing music while you talk, mail and calendar, background tasks and phone alerts, "open Claude Code and ask it to ...". See the roadmap in `docs/roadmap/`.
+Wake word (voice mode listens all the time and answers anything it hears, including noise), mail and calendar, reminders to your phone, interrupting Evie while she speaks, downloading songs through Hermes. See the roadmap in `docs/roadmap/`.
