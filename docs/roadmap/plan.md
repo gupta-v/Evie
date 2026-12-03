@@ -137,6 +137,7 @@ Done when: "any unread mail?" works.
 - One small test per non-trivial module.
 
 ## Status log
+- 2026-12-03: fuzzy app names (stdlib `difflib`, like Eva's fuzzywuzzy): misheard "gost of tsushima", "valorent", "what s app", "discort" open the right app; cutoff 0.85 so "photoshop" does not open Photos.
 - 2026-12-03: Hermes gateway starts at login (Startup folder item `Hermes_Gateway.vbs`, no admin). Evie says "One moment." when a reply takes over 2.5 s. `list_apps` lists installed apps and games. 214 tests.
 - 2026-12-03: file tools (find, open, read, send to phone). `pypdf` added.
 - 2026-12-03: `search_in_browser` and a browser choice for `open_website`; music pauses while the user talks (`services/music/duck.py`); `run_claude_code` (asks first, opens Windows Terminal) with per-session hooks that text the phone on finish or permission requests (`evie/claude_hook.py`) and `claude_code_status` (reads the session log). Playwright MCP added to Hermes for browser control (13 safe tools, separate Brave profile, voice only), verified on Wikipedia. Fixed: config now loads Evie's own `.env` from any folder. 207 tests.

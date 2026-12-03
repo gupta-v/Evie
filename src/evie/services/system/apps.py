@@ -63,7 +63,28 @@ def find(query: str, apps: list[App] | None = None) -> list[App]:
         name = words(a.name)
         if all(w in name for w in q):
             hits.append((len(name), a))  # fewer extra words = closer match ("Steam" before "Steam Support")
-    return [a for _, a in sorted(hits, key=lambda h: h[0])]
+    if hits:
+        return [a for _, a in sorted(hits, key=lambda h: h[0])]
+    return _fuzzy(q, words(query), apps if apps is not None else list_apps())
+
+
+def _fuzzy(q: list[str], said: list[str], apps: list[App], cutoff: float = 0.85) -> list[App]:  # 0.8 let "photoshop" open Photos
+    """Near spellings, for misheard names ("gost of tsushima", "spotifi", "what s app"). Closest first."""
+    from difflib import SequenceMatcher
+
+    def ratio(a: str, b: str) -> float:
+        return SequenceMatcher(None, a, b).ratio()
+
+    joined = "".join(said)  # every word as heard, fillers too: "what s app"
+    scored = []
+    for a in apps:
+        name = words(a.name)
+        per_word = min(max((ratio(w, n) for n in name), default=0) for w in q)
+        whole = ratio(joined, "".join(name))  # "whatsapp" said as "what s app"
+        score = max(per_word, whole)
+        if score >= cutoff:
+            scored.append((-score, len(name), a))
+    return [a for *_, a in sorted(scored, key=lambda s: s[:2])][:3]
 
 
 def launch(app: App, popen: Callable | None = None) -> None:

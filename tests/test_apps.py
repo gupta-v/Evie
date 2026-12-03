@@ -129,3 +129,10 @@ def test_list_apps_marks_games_and_filters(monkeypatch):
     monkeypatch.setattr(apps, "_cache", [App("Steam", "steam.exe"), App("Ghost of Tsushima DIRECTOR'S CUT", "steam://rungameid/2215430"), App("Notepad", "notepad")])
     assert "Ghost of Tsushima DIRECTOR'S CUT (Steam game)" in registry.call("list_apps", {})
     assert registry.call("list_apps", {"contains": "ghost"}) == "Ghost of Tsushima DIRECTOR'S CUT (Steam game)"
+
+
+def test_misheard_app_names_still_match():
+    menu = [App("Ghost of Tsushima DIRECTOR'S CUT", "g"), App("VALORANT", "v"), App("WhatsApp", "w"), App("Spotify", "s"), App("Steam", "st"), App("Photos", "p")]
+    for said, want in [("gost of tsushima", "Ghost"), ("valorent", "VALORANT"), ("what s app", "WhatsApp"), ("spotifi", "Spotify")]:
+        assert apps.find(said, menu)[0].name.startswith(want), said
+    assert apps.find("photoshop", menu) == []  # nothing close: no wild guess
