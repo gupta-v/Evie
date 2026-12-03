@@ -1,5 +1,7 @@
 # Using Evie
 
+Start voice mode with the **Evie** shortcut (Desktop or Start menu; it runs `uv run evie --voice` in Windows Terminal) or type the command yourself. The Hermes gateway (brain and Telegram) starts at login on its own.
+
 Talk or type naturally. Short fixed commands are handled instantly without the AI; everything else goes to the AI (Hermes with Claude, or Gemini; see setup), which picks a tool.
 
 ## Instant commands (no AI, no delay)
