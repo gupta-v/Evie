@@ -138,3 +138,30 @@ def test_a_sentence_gets_a_longer_pause_than_a_clause(monkeypatch, tmp_path):
         with wave.open(str(path)) as w:
             lengths[text[-1]] = w.getnframes()
     assert lengths["."] == 2400 + 6000 and lengths[","] == 2400 + 2400    # 0.25 s vs 0.1 s of silence
+
+
+def test_slow_reply_says_one_moment_first_and_fast_reply_does_not(monkeypatch):
+    import time
+    from evie.core import main
+
+    played = []
+    monkeypatch.setattr(main.config, "SPEAK", True)
+    monkeypatch.setattr(main, "FILLER_SECONDS", 0.05)
+    real = tts.Speaker
+    monkeypatch.setattr(main.tts, "Speaker", lambda: real(synth=lambda t, p: open(p, "wb").write(t.encode()),
+                                                              play=lambda p: played.append(open(p, "rb").read().decode())))
+
+    class Agent:
+        def __init__(self, wait):
+            self.wait = wait
+
+        def stream(self, line):
+            time.sleep(self.wait)
+            yield "Done."
+
+    main.say(Agent(0.3), "x")
+    assert played == ["One moment.", "Done."]
+    played.clear()
+    main.say(Agent(0), "x")
+    time.sleep(0.1)
+    assert played == ["Done."]

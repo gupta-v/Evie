@@ -1,4 +1,5 @@
 import sys
+import threading
 import time
 
 from evie.utils import config
@@ -7,6 +8,8 @@ from evie.services.voice import tts
 
 
 _last_error: list[str | None] = [None]
+FILLER = "One moment."
+FILLER_SECONDS = 2.5  # silence longer than this felt broken (tool turns took 5-14 s)
 
 
 def listen(on_speech=None) -> str:
@@ -39,15 +42,25 @@ def say(agent: Agent, line: str, timed: bool = False) -> None:
     `timed` prints how long the brain took to start answering."""
     speaker = tts.Speaker() if config.SPEAK else None
     started, first = time.monotonic(), True
-    for piece in agent.stream(line):
-        if first:
-            if timed:
-                print(f"  [brain {time.monotonic() - started:.2f}s]", flush=True)
-            print("Evie: ", end="", flush=True)
-            first = False
-        print(piece, end="", flush=True)
-        if speaker:
-            speaker.feed(piece)
+    filler = threading.Timer(FILLER_SECONDS, speaker.interject, [FILLER]) if speaker else None
+    if filler:
+        filler.start()
+    try:
+        pieces = agent.stream(line)
+        for piece in pieces:
+            if filler:
+                filler.cancel()
+            if first:
+                if timed:
+                    print(f"  [brain {time.monotonic() - started:.2f}s]", flush=True)
+                print("Evie: ", end="", flush=True)
+                first = False
+            print(piece, end="", flush=True)
+            if speaker:
+                speaker.feed(piece)
+    finally:
+        if filler:
+            filler.cancel()
     print(flush=True)
     if speaker:
         try:

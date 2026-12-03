@@ -155,6 +155,10 @@ class Speaker:
             self._submit(self._buf[:cut])
             self._buf = self._buf[cut:]
 
+    def interject(self, text: str) -> None:
+        """Queue a whole phrase now, from any thread, without touching the reply being written."""
+        self._submit(text)
+
     def finish(self) -> None:
         """Speak what is left, wait until everything has been said, raise the first problem."""
         self._submit(self._buf)

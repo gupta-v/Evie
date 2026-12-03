@@ -123,3 +123,9 @@ def test_missing_browser_is_said_not_crashed(monkeypatch, tmp_path):
     for var in ("LOCALAPPDATA", "PROGRAMFILES", "PROGRAMFILES(X86)"):
         monkeypatch.setenv(var, str(tmp_path))
     assert "isn't installed" in registry.call("open_website", {"url": "youtube.com", "browser": "chrome"})
+
+
+def test_list_apps_marks_games_and_filters(monkeypatch):
+    monkeypatch.setattr(apps, "_cache", [App("Steam", "steam.exe"), App("Ghost of Tsushima DIRECTOR'S CUT", "steam://rungameid/2215430"), App("Notepad", "notepad")])
+    assert "Ghost of Tsushima DIRECTOR'S CUT (Steam game)" in registry.call("list_apps", {})
+    assert registry.call("list_apps", {"contains": "ghost"}) == "Ghost of Tsushima DIRECTOR'S CUT (Steam game)"

@@ -18,6 +18,7 @@ Talk or type naturally. Short fixed commands are handled instantly without the A
 
 ## Doing things on the PC
 - "Open WhatsApp", "open Spotify": opens any installed app by its Start menu name.
+- "Which games do I have?": lists installed apps and games from the Start menu (Steam and Epic games are marked).
 - "Open gmail.com": opens a link in your default browser. "Open YouTube in Brave" picks a browser.
 - "Search Panchayat on Brave": opens a search results page.
 - "In the browser, go to Wikipedia and search X" (Hermes with browser control only): Evie drives a separate Brave window with no saved logins: opens pages, clicks, types, reads, closes. It cannot see your own Brave tabs.

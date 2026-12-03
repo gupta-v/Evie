@@ -109,3 +109,21 @@ def search_in_browser(query: Annotated[str, Field(min_length=1, max_length=300)]
     """
     url = _SEARCH.get(browser, _SEARCH["default"]) + quote_plus(query)
     return _open(url, browser) or f"searching {query}" + (f" in {browser.title()}" if browser != "default" else "")
+
+
+@tool
+def list_apps(contains: str = "") -> str:
+    """List the apps and games installed on this PC (its Start menu), for questions like "which games do
+    I have" or "do I have Photoshop". Steam and Epic games are marked. Pick out the games yourself by name.
+
+    Args:
+        contains: Only names containing this text. Leave empty for everything.
+    """
+    try:
+        found = [a for a in apps.list_apps() if set(words(contains)) <= set(words(a.name)) or not contains.strip()]
+    except apps.AppError as e:
+        return str(e)
+    if not found:
+        return f"No installed app matching '{contains}'."
+    tag = {"steam://": " (Steam game)", "com.epicgames.launcher://": " (Epic game)"}
+    return ", ".join(a.name + next((t for k, t in tag.items() if a.app_id.startswith(k)), "") for a in found)
