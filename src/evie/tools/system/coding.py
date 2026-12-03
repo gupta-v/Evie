@@ -10,13 +10,15 @@ from typing import Annotated
 from pydantic import Field
 
 from evie.core.registry import tool
-from evie.services.system import claude_sessions
+from evie.services.system import claude_sessions, files
 from evie.utils import config
 from evie.utils.text import words
 
 
 def _project(name: str):
     """A folder directly inside PROJECTS_DIR matching `name` (spoken: "the evie project"), or None."""
+    if files.is_system(config.PROJECTS_DIR):  # never a terminal in Windows or Program Files
+        return None
     if not name.strip():
         return config.PROJECTS_DIR
     wanted = [w for w in words(name) if w not in ("the", "my", "project", "folder", "repo")]

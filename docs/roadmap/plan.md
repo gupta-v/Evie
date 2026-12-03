@@ -137,6 +137,7 @@ Done when: "any unread mail?" works.
 - One small test per non-trivial module.
 
 ## Status log
+- 2026-12-03: file tools (find, open, read, send to phone). `pypdf` added.
 - 2026-12-03: `search_in_browser` and a browser choice for `open_website`; music pauses while the user talks (`services/music/duck.py`); `run_claude_code` (asks first, opens Windows Terminal) with per-session hooks that text the phone on finish or permission requests (`evie/claude_hook.py`) and `claude_code_status` (reads the session log). Playwright MCP added to Hermes for browser control (13 safe tools, separate Brave profile, voice only), verified on Wikipedia. Fixed: config now loads Evie's own `.env` from any folder. 207 tests.
 - 2026-12-01: user sent several messages to their phone by voice. Found: the model said a message was sent while it was still waiting for approval; Evie now says it is not done unless the reply asks. Wider spoken yes. Itinerary turns took 5-14 s with no sound (open).
 - 2026-11-30: Hermes gets 19 of Evie's tools (voice only; off for Telegram and cron). `send_to_my_phone` asks first: verified up to the question and a "no" (5.2 s to answer). A real send, and apps and music through Hermes, not yet run. 197 tests.

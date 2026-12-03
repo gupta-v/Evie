@@ -9,6 +9,7 @@ Set in `.env` (kept across runs) or for one run in PowerShell: `$env:NAME="value
 | `TELEGRAM_CHAT_ID` | none | Your own chat id, the only place Evie sends to |
 | `EVIE_PAUSE_MUSIC` | `1` | Pause termusic while you talk and Evie answers. Set `0` if music plays through speakers |
 | `EVIE_PROJECTS_DIR` | `C:/Projects` | Folders "start Claude Code in <project>" can open |
+| `EVIE_FILE_DIRS` | Documents, Downloads, Desktop, OneDrive, `EVIE_PROJECTS_DIR` | Folders the file tools may search and read, separated by `;` |
 | `HERMES_API_KEY` | none | Same value as `API_SERVER_KEY` in Hermes |
 | `EVIE_HERMES_URL` | `http://127.0.0.1:8642` | Hermes API server |
 | `EVIE_MODEL` | `gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.5-flash,gemini-2.5-flash` / `claude-haiku-5-5` | Model name. For Gemini a comma list: the free tier allows about 5 requests a minute per model, so when one is limited Evie uses the next |

@@ -15,6 +15,7 @@ dependencies = [
     "mcp>=2.3.0",
     "pipecat-ai>=1.16.0",
     "pydantic>=2.14.3",
+    "pypdf>=7.2.0",
     "python-dotenv>=1.2.4",
     "sounddevice>=0.5.6",
     "wikipedia>=1.4.0",

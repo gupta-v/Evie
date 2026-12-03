@@ -20,6 +20,9 @@ TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID") or None  # the owner's chat: th
 # (the music itself then starts a turn, pausing and resuming over and over)
 PAUSE_MUSIC = os.getenv("EVIE_PAUSE_MUSIC", "1") == "1"
 PROJECTS_DIR = Path(os.getenv("EVIE_PROJECTS_DIR") or "C:/Projects")  # where run_claude_code looks for projects
+# folders the file tools may search, open and read; nothing outside them
+FILE_DIRS = [Path(p) for p in (os.getenv("EVIE_FILE_DIRS") or "").split(";") if p.strip()] or [
+    *(Path.home() / n for n in ("Documents", "Downloads", "Desktop", "OneDrive")), PROJECTS_DIR]
 MAX_TOOL_TURNS = 5
 TERMUSIC_ADDR = os.getenv("TERMUSIC_ADDR", "[::1]:5101")
 TERMUSIC_AUTOSTART = os.getenv("TERMUSIC_AUTOSTART", "1") == "1"

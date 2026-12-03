@@ -1,2 +1,2 @@
 """Open apps and sites, and the clipboard."""
-from evie.tools.system import apps, clipboard, coding, phone  # noqa: F401
+from evie.tools.system import apps, clipboard, coding, files, phone  # noqa: F401

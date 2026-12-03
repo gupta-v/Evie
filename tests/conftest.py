@@ -106,3 +106,12 @@ def no_real_processes(monkeypatch):
     monkeypatch.setattr(webbrowser, "open", lambda *a, **k: pytest.fail("test tried to open a real browser"))
     monkeypatch.setattr(subprocess, "Popen", guarded(real_popen))
     monkeypatch.setattr(subprocess, "run", guarded(real_run))
+
+
+@pytest.fixture(autouse=True)
+def _temp_folders_allowed(monkeypatch):
+    """pytest's tmp_path lives under AppData, which the file guard blocks; tests may use it."""
+    from evie.services.system import files
+
+    real = files._system_dirs
+    monkeypatch.setattr(files, "_system_dirs", lambda: [d for d in real() if d.name != "AppData"])

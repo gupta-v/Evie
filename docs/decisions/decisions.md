@@ -45,6 +45,8 @@ Browser control (2026-12-03): Playwright MCP 0.0.86 (Microsoft) added to Hermes,
 
 Claude Code monitoring (2026-12-03): `claude_code_status` reads the newest session log for a project (read-only). Sessions started by `run_claude_code` get `--settings` with Stop and Notification hooks that text the owner's phone (`evie.claude_hook`); the user's global Claude Code settings are not changed. Answering Claude's permission prompts stays in the terminal.
 
+File tools (2026-12-03): `find_files`, `open_file`, `read_file` (text, PDF via `pypdf`, Word via zip), `send_file_to_my_phone` (write: asks first). Paths are resolved and must sit inside `EVIE_FILE_DIRS` (default Documents, Downloads, Desktop, OneDrive and `EVIE_PROJECTS_DIR`; unreadable folders such as a locked OneDrive are skipped and not named); only document, picture and media types, never programs, scripts or shortcuts. Name search walks the folders with a 4 s cap, no index. Read text is sent to the model in the cloud. Hard rule (user, 2026-12-03): Windows, Program Files, ProgramData, AppData and drive roots are never used, even if configured (`files.is_system`); `run_claude_code` refuses them too.
+
 ## Open questions
 
 | Question | Leaning | Blocks |

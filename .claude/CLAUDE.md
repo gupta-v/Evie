@@ -58,6 +58,7 @@ Tools know nothing about the agent or voice code. A new tool = a function with `
 - Tools: MCP for third-party (Gmail, Calendar, Drive, browser). Native functions for own tools. One `ToolRegistry`.
 - Fast router (local regex) before the LLM for music and volume. LLM only on no match.
 - Read-only by default. Writes, sends, deletes need approval. Email send always confirms.
+- Never touch system folders: Windows, Program Files, ProgramData, AppData or a drive root (`files.is_system`), whatever the settings say. File tools only open documents, never programs or scripts.
 - Never pass LLM text into a shell string. Pass argv lists. Never use `--dangerously-skip-permissions`.
 - Secrets only in `.env` (gitignored). **Never read, print, `cat`, `od` or `grep -v` the `.env` file.** To check keys, list names only (`sed -E 's/=.*/=<set>/'`) or use `scripts/voice_setup.py`. Never in prompts, logs, docs, commits or push bodies.
 - Termusic is controlled over its gRPC server (`[::1]:5101`, `proto/player.proto`). Read play state before `TogglePause`.
