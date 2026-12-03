@@ -61,4 +61,8 @@ It does not install uv, Python, git or termusic. It only reports what is missing
 4. Put `HERMES_API_KEY=<same text>` in Evie's `.env`.
 5. Run `hermes gateway run`, wait about 30 seconds (earlier requests fail with `runtime_draining`), then in PowerShell: `$env:EVIE_PROVIDER='hermes'; uv run evie --voice`.
 
-Hermes cannot use Evie's tools yet: only fixed commands (next, pause, volume) control the PC.
+Evie's tools (weather, clock, music, apps, websites, clipboard, "text me"): `hermes mcp add evie --command <Evie folder>\.venv\Scripts\python.exe --args -m evie.mcp_server`, then `hermes config set mcp_servers.evie.trust untrusted`, `hermes config set tools.tool_search.enabled off`, and restart the gateway.
+
+Keep these tools off the phone and scheduled jobs: add `no_mcp` to `platform_toolsets.telegram` and `platform_toolsets.cron` in Hermes' config. (`hermes tools list` still shows `evie` there.)
+
+"Text me" needs `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` (your own chat id) in `.env`. Evie asks first and sends after you say yes. Do not add other MCP servers to this Hermes: Evie's safety check cannot see them.

@@ -85,8 +85,8 @@ Licensing: write our own Rust against the openWakeWord spec (Apache-2.0 code). b
 | H.2 | [x] Limit the toolsets for `api_server`, `cron`, `telegram`; checked with `GET /v1/toolsets` and `hermes tools list` | Hermes config | No terminal or file tools listed |
 | H.3 | [ ] Spike (text streams: `message.delta`; approvals untested): does `/v1/runs` stream text and `approval.request` events? | script | A write is approved and denied from a script |
 | H.4 | [x] Provider: stream replies, keep one Hermes session id | `providers/hermes.py`, `core/agent.py`, `utils/config.py` | `EVIE_PROVIDER=hermes` answers by voice |
-| H.5 | [ ] MCP server over the registry (local HTTP, token, `readOnlyHint` from `risk`) | `services/mcp_server.py`, `pyproject.toml` | Hermes runs `music_play_song`; a write asks first |
-| H.6 | [ ] Spoken approval wired to the Runs approval endpoint | `core/agent.py` | "yes" runs it, "no" blocks it, silence does not run it |
+| H.5 | [ ] (read-only `get_time`, `get_weather` work over stdio; music and apps open) MCP server over the registry (local HTTP, token, `readOnlyHint` from `risk`) | `services/mcp_server.py`, `pyproject.toml` | Hermes runs `music_play_song`; a write asks first |
+| H.6 | [x] (done through `core/pending.py`, not the Runs API) Spoken approval wired to the Runs approval endpoint | `core/agent.py` | "yes" runs it, "no" blocks it, silence does not run it |
 | H.8 | [x] Startup check: refuse Hermes if `/v1/toolsets` has a toolset outside the allowlist (decision 30) | `providers/hermes.py` | Test: `terminal` enabled means Evie will not use it |
 | H.9 | [ ] Set `approvals.mode` to `manual` (now `smart`) | Hermes config | Write asks every time |
 | H.10 | [ ] Spike: Hermes in Docker | | Voice turn, MCP tool and cron work from a container |
@@ -137,6 +137,10 @@ Done when: "any unread mail?" works.
 - One small test per non-trivial module.
 
 ## Status log
+- 2026-12-01: user sent several messages to their phone by voice. Found: the model said a message was sent while it was still waiting for approval; Evie now says it is not done unless the reply asks. Wider spoken yes. Itinerary turns took 5-14 s with no sound (open).
+- 2026-11-30: Hermes gets 19 of Evie's tools (voice only; off for Telegram and cron). `send_to_my_phone` asks first: verified up to the question and a "no" (5.2 s to answer). A real send, and apps and music through Hermes, not yet run. 197 tests.
+- 2026-11-30: Hermes now gets context each turn (date, home city, India, input is speech so words may be misheard). Goa is pinned in `weather.py` (the geocoder gave Genoa, Italy). Leading blank lines dropped. 195 tests.
+- 2026-11-30: Hermes calls Evie's `get_weather` over MCP (Kolhapur, Pune, London): first text 5.0, 4.2, 4.2 s including the tool. `mcp` 2.3.0 added, protobuf still 6.33.6. 194 tests.
 - 2026-11-30: Hermes default set to `claude-sonnet-5-5` (Anthropic provider, `agent.reasoning_effort` medium) at the user's request. Through Evie, 3 short turns: first text 1.7, 0.9, 1.0 s; ~5.4k tokens per call, 99% cached after the first. Router now answers the time locally (a model without a clock tool took 45 s). 193 tests.
 - 2026-11-30: `EVIE_PROVIDER=hermes` built (`providers/hermes.py`) with the toolset check. Text mode verified, memory holds across turns; voice mode not yet tried. First text 12.7, 5.3, 3.0 s on `solar-mini4:free`; prompt ~3.4k tokens per call. Requests in the first ~30 s after gateway start fail with `runtime_draining`. STT and TTS unchanged (Evie's). 192 tests.
 - 2026-11-30: `scripts/hermes_spike.py` (model `upstage/solar-mini4:free`, 3 short prompts, once): gateway up 9.0 s; first text 4.1, 3.1, 1.3 s (Gemini today ~0.8 s); `/v1/runs` events `message.delta`, `run.completed`. Locked `api_server`, `cron`, `telegram` to web, memory, todo, session_search.

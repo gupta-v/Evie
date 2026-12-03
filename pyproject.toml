@@ -12,6 +12,7 @@ dependencies = [
     "kokoro-onnx>=0.6.1",
     "langchain>=1.5.0",
     "langchain-community>=0.4.2",
+    "mcp>=2.3.0",
     "pipecat-ai>=1.16.0",
     "pydantic>=2.14.3",
     "python-dotenv>=1.2.4",

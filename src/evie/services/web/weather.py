@@ -18,6 +18,8 @@ _CODES = {0: "clear", 1: "mostly clear", 2: "partly cloudy", 3: "overcast", 45: 
           95: "a thunderstorm", 96: "a thunderstorm with hail", 99: "a thunderstorm with hail"}
 
 _places: dict[str, dict] = {}
+# shortcut: the geocoder only knows towns ("Goa" gives Genoa, Italy); add a state here when one comes out wrong
+_FIXED = {"goa": {"name": "Goa", "country": "India", "latitude": 15.49, "longitude": 73.83}}
 
 
 class WeatherError(Exception):
@@ -37,6 +39,8 @@ def _get(url: str, params: dict, get: Callable | None = None) -> dict:
 
 def _place(name: str, get) -> dict:
     key = name.strip().lower()
+    if fixed := _FIXED.get(key.removesuffix("india").strip(" ,")):
+        return fixed
     if key not in _places:
         found = _get(_GEO, {"name": name, "count": 1, "language": "en", "format": "json"}, get).get("results")
         if not found:

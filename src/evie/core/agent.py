@@ -3,11 +3,14 @@ import re
 
 import evie.tools  # noqa: F401  (registers tools)
 from evie.utils import config
-from evie.core import registry, router
+from evie.core import pending, registry, router
 
 STUCK = "I got stuck on that one."
 BUSY = "My brain is busy right now, try again in a moment."
-YES = re.compile(r"^\W*(yes|yeah|yep|yup|sure|ok|okay|go ahead|do it|confirm|haan)\b", re.I)
+NOT_YET = " That is not done yet: say yes to go ahead."
+# spoken yes as Whisper writes it; "yes, but change day two" is a change, not a yes
+YES = re.compile(r"^\W*(yes|yeah|yea|yaa+|ya|yah|yep|yup|sure|ok|okay|go ahead|do it|send it|send|please do|confirm|haan|haa)\b"
+                 r"(?!.*\b(but|don't|not|wait)\b)", re.I)
 NO = re.compile(r"^\W*(no|nope|nah|cancel|don't|do not)\b", re.I)
 
 
@@ -40,13 +43,16 @@ class Agent:
             if fast:  # fixed command: run the tool, speak its result, skip the LLM
                 yield registry.call(*fast)
                 return
+        registry.take_blocked()
+        pending.take()  # drop anything left over: only this turn's request may be asked about
         # providers without streaming (Claude, for now) give the whole reply as one piece
         pieces = self.provider.stream(text) if hasattr(self.provider, "stream") else [self.provider.respond(text) or ""]
-        said = False
+        said, reply = False, ""
         try:
             for piece in pieces:
                 if piece:
                     said = True
+                    reply += piece
                     yield piece
         except Exception as e:  # a rate limit or network failure must not end the conversation
             if config.DEBUG:
@@ -55,7 +61,10 @@ class Agent:
             said = True
         if not said:
             yield STUCK
-        self.pending = registry.take_blocked()
+        self.pending = registry.take_blocked() or pending.take()
+        # the model has claimed "done" while the write was still waiting, so code says so unless it asked
+        if self.pending and "?" not in reply[-40:]:
+            yield NOT_YET
 
     def respond(self, text: str) -> str:
         return "".join(self.stream(text))

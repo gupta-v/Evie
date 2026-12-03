@@ -29,6 +29,7 @@ def test_refuses_hermes_that_can_control_the_pc(monkeypatch):
 
 def test_streams_text_and_sends_only_the_new_message(monkeypatch):
     sse = (b'data: {"choices":[{"delta":{"role":"assistant"}}]}\n\n'
+           b'data: {"choices":[{"delta":{"content":"\\n\\n"}}]}\n\n'  # blank lines before the answer are dropped
            b'event: hermes.tool.progress\ndata: {"tool":"web_search"}\n\n'
            b'data: {"choices":[{"delta":{"content":"Hi "}}]}\n\n'
            b': keepalive\n\n'

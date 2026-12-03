@@ -37,6 +37,10 @@ Status: `accepted`, `proposed`, `open`.
 
 Update to 29 (2026-11-30): the user chose to run Claude Sonnet inside Hermes with their own subscription login (Pro), personal use, risk accepted: Anthropic does not clearly allow this and billing (plan limits or extra usage) is unchecked. It worked, contrary to Hermes' docs. Config backup: `config.yaml.before-sonnet` in the Hermes folder.
 
+Update to 27 (2026-11-30): built as a **stdio** server (`src/evie/mcp_server.py`) that Hermes starts itself, not HTTP from the running Evie: no port, token or startup order. It offers only an explicit read-only list (`get_time`, `get_weather`). Tool state and announcements are not shared with the running Evie, so revisit before music. `tools.tool_search.enabled` is `off` in Hermes: with it on, the model did not see argument names and guessed. Gap in 30.3: `/v1/toolsets` does not list MCP servers, so Evie's startup check cannot see another MCP server added to Hermes.
+
+Update to 27 and 30 (2026-11-30): Hermes now gets music, apps, websites, clipboard and `send_to_my_phone` too. `send_to_my_phone` reaches only the owner's chat and is a write: Evie asks and sends after a spoken yes. The MCP server never runs a write; it files the request (`core/pending.py`) and Evie's process runs it. This replaces the Runs-API approval idea. The `evie` server is off for `telegram` and `cron`, so the phone cannot control the PC.
+
 ## Open questions
 
 | Question | Leaning | Blocks |

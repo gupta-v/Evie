@@ -110,3 +110,8 @@ def test_reports_local_time_and_age_of_reading():
 
     now = datetime(2026, 11, 15, 15, 50, tzinfo=timezone.utc)  # 21:20 local
     assert "It is 9:15 PM there, updated 5 minutes ago." in weather.weather("Mumbai", get=timed, now=now)
+
+
+def test_goa_is_in_india_without_asking_the_geocoder():
+    for said in ["Goa", "goa, India"]:
+        assert weather._place(said, get=None)["country"] == "India", said
