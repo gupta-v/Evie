@@ -16,6 +16,12 @@ HERMES_URL = os.getenv("EVIE_HERMES_URL") or "http://127.0.0.1:8642"  # Hermes A
 HERMES_API_KEY = os.getenv("HERMES_API_KEY") or None  # same value as API_SERVER_KEY in Hermes
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN") or None
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID") or None  # the owner's chat: the only place Evie sends to
+# reminders: ntfy's server holds the message and delivers it at the time, so the PC can be off then.
+# On public ntfy.sh anyone who knows the topic can read it: use a long random name and keep it secret.
+NTFY_URL = (os.getenv("NTFY_URL") or "https://ntfy.sh").rstrip("/")
+NTFY_TOPIC = os.getenv("NTFY_TOPIC") or None
+NTFY_TOKEN = os.getenv("NTFY_TOKEN") or None  # only for a server with accounts
+TIMEZONE = os.getenv("EVIE_TIMEZONE") or "Asia/Kolkata"  # how ntfy reads "6pm"
 # pause termusic while the user talks and Evie answers; turn off when music plays through speakers
 # (the music itself then starts a turn, pausing and resuming over and over)
 PAUSE_MUSIC = os.getenv("EVIE_PAUSE_MUSIC", "1") == "1"

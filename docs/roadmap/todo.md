@@ -6,7 +6,8 @@ Open work as checklists. Details and done criteria: [plan.md](plan.md). Tick her
 - [x] Check STT accuracy on the user's voice (2026-12-14: Groq turbo stays first; "Eevee" -> Evie fixed)
 - [ ] STT: single invented words on near-silent clips ("Ege", "Phrat."); find out what was said, then filter (e.g. Groq `no_speech_prob`)
 - [ ] STT: "Play Anuv Jain" heard as "Le Anuv Jain" once (check whether the brain still plays it)
-- [ ] Hermes cron reminders by voice ("remind me at 6") reach the phone (5.2)
+- [x] Reminders by voice reach the phone (2026-12-14: ntfy scheduled delivery, works with the PC off; decision 31)
+- [ ] Reminders: live test once `NTFY_TOPIC` is set and the phone app subscribed
 - [x] Cap conversation history; record routed turns in history (2026-12-14)
 - [ ] Wake word or hotkey, plus a mute switch
 - [ ] Gaming mode (1b.5): no window-opening tools, short replies

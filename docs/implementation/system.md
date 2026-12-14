@@ -21,6 +21,12 @@ Files: `tools/system/*.py`, `services/system/*.py`, `claude_hook.py`.
 ## Phone (`phone.py`)
 - Telegram Bot API to the owner's chat id only. `send_to_my_phone` and `send_file_to_my_phone` are writes: they ask first.
 
+## Reminders (`reminders.py`)
+- `remind_me(text, when)` POSTs the text to `NTFY_URL/NTFY_TOPIC` at once with headers `At: <when>`, `Timezone: EVIE_TIMEZONE`, `X-Sequence-ID: evie-<random>`, title "Reminder", high priority. ntfy's server holds it and the phone app shows it at that time: nothing on the PC has to run then.
+- `when` is passed as the user said it ("6pm", "20m", "tomorrow, 9am"); ntfy parses it. Must be ASCII (HTTP header). ntfy.sh takes 10 s to 3 days; a 400 is spoken as "I can't set that time".
+- Evie records each reminder in `~/.evie/reminders.json` for `list_reminders`; entries drop 3 days after being set. `cancel_reminder(n)` sends `DELETE /<topic>/<sequence id>`.
+- Setting and cancelling are writes (ask first). The topic is never put in error messages (it works like a password).
+
 ## Claude Code (`tools/system/coding.py`, `claude_sessions.py`, `claude_hook.py`)
 - `run_claude_code(task, project)` (write): picks a folder directly inside `PROJECTS_DIR` by spoken name ("the evie project"), refuses system folders, opens Windows Terminal running `claude` with the task. Argv only, never `--dangerously-skip-permissions`.
 - Passes a per-session settings file (`%TEMP%\evie-claude-hooks.json`) with `Stop` and `Notification` hooks that run `python -m evie.claude_hook`, which texts the phone when Claude finishes or needs the user. Hook failures are swallowed so the session never breaks.

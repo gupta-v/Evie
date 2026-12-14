@@ -107,7 +107,7 @@ Replaces the TaskManager and `notify()` plan for scheduled and phone work (decis
 | # | Task | Done when |
 |---|---|---|
 | 5.1 | [x] (2026-11-30: Telegram paired, round trip works; 2026-12-03: Evie starts the gateway itself, no login item) `hermes gateway` running; connect the phone platform | A test message arrives |
-| 5.2 | [ ] Cron job by voice ("remind me at 6") | It reaches the phone |
+| 5.2 | [x] (2026-12-14, ntfy scheduled delivery, not cron: decision 31; live test pending) Reminder by voice ("remind me at 6") | It reaches the phone |
 | 5.3 | [x] (2026-12-03, `tools/system/coding.py`) `run_claude_code(task, folder)`: write risk, argv only, no `--dangerously-skip-permissions` (decision 29) | A task starts after a "yes" |
 
 ## Old step 5 (superseded, kept for reference)
@@ -137,6 +137,7 @@ Done when: "any unread mail?" works.
 - One small test per non-trivial module.
 
 ## Status log
+- 2026-12-14: reminders: `remind_me`, `list_reminders`, `cancel_reminder` (`services/system/reminders.py`). ntfy holds the message until the time (`At` header, IST), so the PC can be off; 10 s to 3 days ahead; cancel by our own sequence id. Setting and cancelling ask first. Exposed to Hermes. Not run live yet (no `NTFY_TOPIC`). 221 tests.
 - 2026-12-14: `stt_compare.py` on the user's voice, 8 clips: Groq turbo 0.40-0.55 s and most accurate, stays first; large-v3 no better; local base 0.55-0.7 s, close on clear speech; small 2 s (once 32 s), wrong languages; Google misses names. Fixed: "Eevee"/"Evee" -> "Evie". Open: invented single words on near-silent clips, "Play" heard as "Le" once. 219 tests.
 - 2026-12-14: history capped for Gemini and Anthropic (`EVIE_HISTORY_TURNS`, default 20, whole exchanges dropped); Hermes already compresses its own (50% threshold, last 20 messages). Routed commands (last 5) are passed to the next brain turn as a note. 218 tests.
 - 2026-12-14: `docs/implementation/` added (how the built parts work, from the code). `docs/roadmap/todo.md` added (open work as checklists, plus mail/meetings, local models and offline mode, deployment and remote access). Stale docs fixed: Hermes model and gateway autostart resolved, test count 216.

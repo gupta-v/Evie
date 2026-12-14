@@ -29,6 +29,7 @@ evie (uv run evie --voice)                          one Python process, one thre
 | Evie | Claude Code | `wt` argv + per-session `--settings` hooks file | Evie reads the session log for status |
 | Claude Code hooks | phone | Telegram Bot API | owner's chat only |
 | Hermes cron/Telegram | phone | Telegram | no Evie tools there |
+| Evie | phone | ntfy (HTTP POST with `At`) | reminders; ntfy delivers later, PC may be off |
 
 ## Concurrency
 - The voice loop is sequential: listen, think, speak, then listen again. No barge-in.

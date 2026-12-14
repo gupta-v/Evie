@@ -67,4 +67,6 @@ Browser control (optional): `hermes mcp add playwright --command npx --args -y @
 
 Keep these tools off the phone and scheduled jobs: add `no_mcp` to `platform_toolsets.telegram` and `platform_toolsets.cron` in Hermes' config. (`hermes tools list` still shows `evie` there.)
 
+Reminders need the ntfy app on your phone (Android or iOS) subscribed to a topic, and the same topic as `NTFY_TOPIC` in `.env`. Pick a long random name: on ntfy.sh the topic is the only thing that keeps others out. After adding the tools, `hermes gateway restart`.
+
 "Text me" needs `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` (your own chat id) in `.env`. Evie asks first and sends after you say yes. Do not add other MCP servers to this Hermes: Evie's safety check cannot see them.

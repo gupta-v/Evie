@@ -7,6 +7,10 @@ Set in `.env` (kept across runs) or for one run in PowerShell: `$env:NAME="value
 | `EVIE_PROVIDER` | `gemini` | Brain: `gemini`, `anthropic` or `hermes` (see setup) |
 | `TELEGRAM_BOT_TOKEN` | none | Your bot, for "text me" |
 | `TELEGRAM_CHAT_ID` | none | Your own chat id, the only place Evie sends to |
+| `NTFY_TOPIC` | none | Your ntfy topic for reminders. On ntfy.sh anyone who knows it can read it: use a long random name (letters, digits, `-`, `_`, up to 64) |
+| `NTFY_URL` | `https://ntfy.sh` | Another ntfy server, if you run your own |
+| `NTFY_TOKEN` | none | Access token, only for a server with accounts |
+| `EVIE_TIMEZONE` | `Asia/Kolkata` | Time zone ntfy uses to read "6pm" |
 | `EVIE_PAUSE_MUSIC` | `1` | Pause termusic while you talk and Evie answers. Set `0` if music plays through speakers |
 | `EVIE_PROJECTS_DIR` | `C:/Projects` | Folders "start Claude Code in <project>" can open |
 | `EVIE_FILE_DIRS` | Documents, Downloads, Desktop, OneDrive, `EVIE_PROJECTS_DIR` | Folders the file tools may search and read, separated by `;` |

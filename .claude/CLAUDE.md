@@ -8,7 +8,7 @@ You talk, it acts: controls music (termusic), answers questions (weather, Wikipe
 Why it exists: the user's earlier attempts (Eva, EDITH, Senku) are hardcoded command chains or text-only. Evie combines a real voice pipeline, an instant path for fixed commands, an LLM brain for the rest, and a safety gate on anything that writes, sends or deletes.
 
 ## Status (2026-12-03): Hermes is the brain, voice loop and tools working
-Repo: github.com/gupta-v/Evie. Work happens on **`dev`** (PR #1 `dev` -> `main` is open; `main` holds only an empty README until it is merged). Local `master` is stale, ignore it. 219 tests pass.
+Repo: github.com/gupta-v/Evie. Work happens on **`dev`** (PR #1 `dev` -> `main` is open; `main` holds only an empty README until it is merged). Local `master` is stale, ignore it. 221 tests pass.
 
 Built and verified live:
 - **Text and voice REPL** (`uv run evie`, `uv run evie --voice`). Voice is hands-free: the mic stays open, no key press, no wake word yet.
@@ -17,11 +17,11 @@ Built and verified live:
 - **TTS:** local Kokoro (`af_sarah`, int8 ONNX) first, Edge neural voices as fallback. Reply is spoken sentence by sentence (long sentences from the first comma) while still being written.
 - **Brain:** `EVIE_PROVIDER=hermes` (set in `.env`): Hermes Agent's local API server (`127.0.0.1:8642`), running Claude Sonnet 5.5 on the user's own Claude Pro login (their choice, personal use; billing unchecked). Evie starts the gateway itself (`hermes gateway ensure` in `providers/hermes.py`) when it is down; no login item (user's choice). `hermes gateway restart` after changing Evie's tools. Gemini (`EVIE_PROVIDER=gemini`) stays as fallback. See decisions 25-30 and `docs/handbook/setup.md`.
 - **Hermes:** gets Evie's tools from `src/evie/mcp_server.py` (stdio, explicit `EXPOSED` list) and Playwright MCP for a separate Brave window (13 allowed tools). Hermes' own terminal/file/code/browser toolsets are off for `api_server`, `telegram`, `cron`; MCP servers are off for `telegram` and `cron` (`no_mcp`). The phone bot (Telegram) and cron have web, memory, todo, session_search, clarify. Write tools never run in Hermes' process: `core/pending.py` hands them to Evie, which asks and runs them after a spoken yes.
-- **Tools:** music (termusic over gRPC: playback, volume, songs by name, online search/download through termusic's own `s` UI), weather, web search, Wikipedia, open app, open website (browser choice), search in browser, time, clipboard, `send_to_my_phone` (owner's Telegram only, asks first), `run_claude_code` (asks first; per-session hooks text the phone), `claude_code_status`. Music pauses while the user talks (`services/music/duck.py`).
+- **Tools:** music (termusic over gRPC: playback, volume, songs by name, online search/download through termusic's own `s` UI), weather, web search, Wikipedia, open app, open website (browser choice), search in browser, time, clipboard, `send_to_my_phone` (owner's Telegram only, asks first), `remind_me`/`list_reminders`/`cancel_reminder` (ntfy scheduled delivery, works with the PC off, asks first), `run_claude_code` (asks first; per-session hooks text the phone), `claude_code_status`. Music pauses while the user talks (`services/music/duck.py`).
 - **Fast router** (`core/router.py`): exact short commands ("next", "pause", "volume 40", "louder") run the tool with no LLM.
 - **Safety:** read-only by default; write tools return NEEDS_APPROVAL and the next "yes" runs them.
 
-Not built: wake word, gaming mode, Hermes cron reminders, Gmail/Calendar MCP (step 6), Pipecat loop (decision 26), song download through Hermes, Rust "ear", Piper fallback. See Next steps.
+Not built: wake word, gaming mode, Gmail/Calendar MCP (step 6), Pipecat loop (decision 26), song download through Hermes, Rust "ear", Piper fallback. See Next steps.
 
 ## Read first
 - `docs/handbook/`: setup, usage, settings (every env var), troubleshooting. Written for a new user, accurate to the code.
@@ -36,7 +36,7 @@ Not built: wake word, gaming mode, Hermes cron reminders, Gmail/Calendar MCP (st
 uv sync                                   # close any running Evie first (Windows locks evie.exe)
 uv run python scripts/voice_setup.py      # downloads Kokoro + Whisper models into models/, checks keys, mic, tools
 uv run evie            # text      uv run evie --voice   # talk
-uv run pytest          # 219 tests, no network, no real windows or processes
+uv run pytest          # 221 tests, no network, no real windows or processes
 ```
 Scripts: `voice_setup.py`, `mic_check.py` (live level meter + verdict), `voices_demo.py`, `stt_compare.py` (compare speech engines on the user's voice). Settings are env vars read in `utils/config.py`, listed in `docs/handbook/settings.md`. Debug: `EVIE_DEBUG=1` prints each tool call and brain errors.
 
@@ -86,7 +86,7 @@ Tools know nothing about the agent or voice code. A new tool = a function with `
 
 ## Next steps (suggested order)
 1. STT follow-ups (checked 2026-12-14, Groq turbo stays first): invented single words on near-silent clips, "Play" heard as "Le" once. Ideas: Groq `verbose_json` `no_speech_prob`, a wake word so less audio is sent.
-2. Hermes cron reminders to the phone.
+2. Reminders (ntfy, decision 31): live test once `NTFY_TOPIC` is set.
 3. Wake word or a hotkey (decision 9 and 13: Rust ear with openWakeWord), plus a mute switch.
 4. Gaming mode (1b.5): no window-opening tools, short replies.
 5. Step 5 (TaskManager, notify/ntfy) and step 6 (Gmail/Calendar MCP).

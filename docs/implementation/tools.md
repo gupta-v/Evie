@@ -40,6 +40,8 @@ def music_set_volume(level: Annotated[int, Field(ge=0, le=100)]) -> str:
 | system | `copy_to_clipboard(text)` | read | | |
 | system | `find_files`, `open_file`, `read_file` | read | | user folders only |
 | system | `send_to_my_phone(text)`, `send_file_to_my_phone(path)` | write | | owner's Telegram only |
+| system | `remind_me(text, when)`, `cancel_reminder(number)` | write | | ntfy scheduled delivery |
+| system | `list_reminders` | read | | kept in `~/.evie/reminders.json` |
 | system | `run_claude_code(task, project)` | write | | new Windows Terminal |
 | system | `claude_code_status(project)` | read | | reads the session log |
 
