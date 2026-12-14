@@ -73,3 +73,25 @@ def test_time_is_answered_without_the_model():
     for said in ["What's the time now?", "what is the time", "Evie, what time is it?"]:
         assert route(said) == ("get_time", {}), said
     assert route("what time is it in London") is None
+
+
+def test_the_brain_hears_about_routed_commands_once(monkeypatch):
+    from evie.core import agent as agent_mod, registry
+
+    seen = []
+
+    class Brain:
+        def __init__(self, model): pass
+        def stream(self, text):
+            seen.append(text)
+            yield "ok"
+
+    import evie.providers.gemini as g
+    monkeypatch.setattr(g, "GeminiProvider", Brain)
+    monkeypatch.setattr(registry, "call", lambda name, args, approved=False: "Skipped.")
+    a = agent_mod.Agent()
+    a.respond("next")
+    a.respond("what was that song")
+    a.respond("thanks")
+    assert '"next" -> Skipped.' in seen[0] and seen[0].endswith("what was that song")
+    assert seen[1] == "thanks"

@@ -5,7 +5,7 @@ Open work as checklists. Details and done criteria: [plan.md](plan.md). Tick her
 ## Next (suggested order)
 - [ ] Check STT accuracy on the user's voice (`scripts/stt_compare.py`, Groq first + name snapping)
 - [ ] Hermes cron reminders by voice ("remind me at 6") reach the phone (5.2)
-- [ ] Cap conversation history; record routed turns in history
+- [x] Cap conversation history; record routed turns in history (2026-12-14)
 - [ ] Wake word or hotkey, plus a mute switch
 - [ ] Gaming mode (1b.5): no window-opening tools, short replies
 - [ ] Gmail and Calendar read-only via MCP: "any unread mail?" works (step 6)

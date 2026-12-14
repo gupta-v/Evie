@@ -226,7 +226,7 @@ class FakeProvider:
 def agent():
     RAN.clear()
     a = Agent.__new__(Agent)
-    a.provider, a.pending = FakeProvider(), None
+    a.provider, a.pending, a.routed = FakeProvider(), None, []
     return a
 
 

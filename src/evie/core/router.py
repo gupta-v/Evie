@@ -3,8 +3,8 @@
 Only whole-sentence matches count, so "play hola amigo" or "next song by arijit" fall through to the
 LLM. The reply is the tool's own result.
 
-shortcut: English phrases only, and the model never sees these turns in its history; widen the table
-or feed the turns back when that matters.
+shortcut: English phrases only; widen the table when that matters. The agent tells the brain about
+routed turns on its next turn (`Agent.routed`).
 """
 import re
 

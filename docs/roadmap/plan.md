@@ -48,7 +48,7 @@ Rules: volume step is 5 (server `VOLUME_STEP`). No absolute volume: read `GetPro
 |---|---|---|
 | 3.1 | [x] Normalize text, regex map for pause, play, next, previous, volume up/down, set volume, shuffle. (Missing: "volume up N", mute) | `core/router.py` |
 | 3.2 | [x] Router runs before the LLM. Match runs the tool and returns the tool's own text. No match goes to the agent | `core/agent.py` |
-| 3.3 | Record routed turns in history so follow-ups keep context | `core/agent.py` |
+| 3.3 | [x] (2026-12-14) Record routed turns in history so follow-ups keep context | `core/agent.py` |
 | 3.4 | [x] Tests: phrases to actions, near-misses fall through | `tests/test_router.py` |
 
 Done when: "next" returns in under 100 ms with no LLM call.
@@ -92,7 +92,7 @@ Licensing: write our own Rust against the openWakeWord spec (Apache-2.0 code). b
 | H.10 | [ ] Spike: Hermes in Docker | | Voice turn, MCP tool and cron work from a container |
 | H.7 | [ ] Handbook: Hermes setup and new settings | `docs/handbook/` | A new user can follow it |
 
-Router stays in front, so "next" never reaches Hermes. Open: routed turns are not in Hermes history.
+Router stays in front, so "next" never reaches Hermes. Routed turns are passed to the next brain turn as a note (2026-12-14).
 
 ## Step P: Pipecat voice loop (after H)
 | # | Task | Done when |
@@ -137,6 +137,7 @@ Done when: "any unread mail?" works.
 - One small test per non-trivial module.
 
 ## Status log
+- 2026-12-14: history capped for Gemini and Anthropic (`EVIE_HISTORY_TURNS`, default 20, whole exchanges dropped); Hermes already compresses its own (50% threshold, last 20 messages). Routed commands (last 5) are passed to the next brain turn as a note. 218 tests.
 - 2026-12-14: `docs/implementation/` added (how the built parts work, from the code). `docs/roadmap/todo.md` added (open work as checklists, plus mail/meetings, local models and offline mode, deployment and remote access). Stale docs fixed: Hermes model and gateway autostart resolved, test count 216.
 - 2026-12-03: login item removed at the user's request; Evie now starts the Hermes gateway itself (`hermes gateway ensure`, ~1.5 s when already up). Desktop and Start menu shortcut "Evie" opens voice mode.
 - 2026-12-03: fuzzy app names (stdlib `difflib`, like Eva's fuzzywuzzy): misheard "gost of tsushima", "valorent", "what s app", "discort" open the right app; cutoff 0.85 so "photoshop" does not open Photos.

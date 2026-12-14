@@ -30,4 +30,5 @@ Set in `.env` (kept across runs) or for one run in PowerShell: `$env:NAME="value
 | `TERMUSIC_ADDR` | `[::1]:5101` | termusic server address |
 | `TERMUSIC_AUTOSTART` | `1` | Start termusic when a music tool needs it |
 | `TERMUSIC_SHOW_UI` | `1` | Open the termusic window with it. Set `0` (for example while gaming) to keep it hidden |
+| `EVIE_HISTORY_TURNS` | `20` | Past exchanges the Gemini or Anthropic brain sees; older ones are dropped. Hermes compresses its own history |
 | `EVIE_DEBUG` | off | `1` prints each tool call and its result |

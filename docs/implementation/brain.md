@@ -18,3 +18,7 @@ Files: `providers/hermes.py`, `providers/gemini.py`, `providers/anthropic.py`, `
 
 ## Anthropic (`EVIE_PROVIDER=anthropic`)
 - Direct Claude API with the registry tools. No streaming: the reply comes as one piece.
+
+## History length
+- Gemini and Anthropic keep their history in Evie and keep the last `EVIE_HISTORY_TURNS` exchanges (default 20). Whole exchanges are dropped, so a tool result never loses its call (`utils/history.py`).
+- Hermes keeps history on its side and compresses it itself (on at 50% of the context window, last 20 messages kept; `hermes config show`).

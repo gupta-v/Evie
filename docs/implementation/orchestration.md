@@ -45,5 +45,4 @@ evie (uv run evie --voice)                          one Python process, one thre
 
 ## Known gaps
 - Two copies of the tool registry (Evie and the MCP server process): tool state such as the online search results is not shared, which is why online song search is not exposed to Hermes.
-- Routed turns never reach Hermes' history.
 - No supervisor: if Evie crashes, nothing restarts it (todo: background service).

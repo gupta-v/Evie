@@ -52,6 +52,6 @@ def test_a_claim_of_done_is_corrected_while_the_send_is_waiting(monkeypatch, tmp
 
     for reply, corrected in [("Done on my end.", True), ("Should I text it now?", False)]:
         agent = Agent.__new__(Agent)  # no real provider or network
-        agent.pending, agent.provider = None, Boasting(reply)
+        agent.pending, agent.provider, agent.routed = None, Boasting(reply), []
         assert (NOT_YET in agent.respond("text me the plan")) is corrected, reply
         assert agent.pending == ("send_to_my_phone", {"text": "plan"})

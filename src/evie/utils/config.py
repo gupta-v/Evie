@@ -24,6 +24,7 @@ PROJECTS_DIR = Path(os.getenv("EVIE_PROJECTS_DIR") or "C:/Projects")  # where ru
 FILE_DIRS = [Path(p) for p in (os.getenv("EVIE_FILE_DIRS") or "").split(";") if p.strip()] or [
     *(Path.home() / n for n in ("Documents", "Downloads", "Desktop", "OneDrive")), PROJECTS_DIR]
 MAX_TOOL_TURNS = 5
+HISTORY_TURNS = int(os.getenv("EVIE_HISTORY_TURNS") or 20)  # past exchanges the Gemini/Anthropic brain sees; Hermes compresses its own
 TERMUSIC_ADDR = os.getenv("TERMUSIC_ADDR", "[::1]:5101")
 TERMUSIC_AUTOSTART = os.getenv("TERMUSIC_AUTOSTART", "1") == "1"
 # Open the termusic TUI window whenever Evie uses music (the TUI also starts the server). Turn off for gaming.

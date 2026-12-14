@@ -2,6 +2,7 @@
 from evie.core import prompts
 from evie.utils import config
 from evie.core import registry
+from evie.utils.history import trim
 
 
 class AnthropicProvider:
@@ -13,6 +14,7 @@ class AnthropicProvider:
         self.history: list[dict] = []
 
     def respond(self, text: str) -> str | None:
+        trim(self.history, lambda m: m["role"] == "user" and isinstance(m["content"], str), config.HISTORY_TURNS - 1)
         self.history.append({"role": "user", "content": text})
         for _ in range(config.MAX_TOOL_TURNS):
             msg = self.client.messages.create(

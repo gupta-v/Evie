@@ -26,6 +26,7 @@ class Agent:
             raise ValueError(f"unknown EVIE_PROVIDER: {config.PROVIDER}")
         self.provider = P(config.MODEL)
         self.pending: tuple[str, dict] | None = None  # a write call waiting for the user's yes
+        self.routed: list[str] = []  # fixed commands since the last brain turn, so the brain knows about them
 
     def stream(self, text: str):
         """Yields the reply in pieces as the model produces them. A blocked write tool is remembered;
@@ -41,8 +42,13 @@ class Agent:
         else:
             fast = router.route(text)
             if fast:  # fixed command: run the tool, speak its result, skip the LLM
-                yield registry.call(*fast)
+                out = registry.call(*fast)
+                self.routed = (self.routed + [f'"{text}" -> {out}'])[-5:]
+                yield out
                 return
+        if self.routed:
+            text = f"(Done without you since your last reply: {'; '.join(self.routed)})\n{text}"
+            self.routed = []
         registry.take_blocked()
         pending.take()  # drop anything left over: only this turn's request may be asked about
         # providers without streaming (Claude, for now) give the whole reply as one piece

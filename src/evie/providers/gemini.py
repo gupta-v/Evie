@@ -6,6 +6,7 @@ import time
 from evie.core import prompts
 from evie.utils import config
 from evie.core import registry
+from evie.utils.history import trim
 
 
 class GeminiProvider:
@@ -66,6 +67,7 @@ class GeminiProvider:
     def stream(self, text: str):
         """Yields reply text as Gemini produces it. Tool calls run between turns, so a reply that needs
         a tool starts speaking only after the tool is done."""
+        trim(self.history, lambda c: c.role == "user" and any(p.text for p in c.parts or []), config.HISTORY_TURNS - 1)
         start = len(self.history)
         try:
             yield from self._stream(text)

@@ -21,7 +21,8 @@ mic -> gate -> STT -> "You: ..."            (voice mode; text mode reads a line)
 - Whole-sentence regexes, optional "please / hey evie" prefix and "please / now" suffix.
 - Commands: pause, play/resume, next/skip, previous/back, volume N, set volume to N, louder/quieter, shuffle, what time is it.
 - "play hola amigo" does not match (not whole sentence) and goes to the brain.
-- Limits: English phrases only; routed turns are not in the model's history.
+- Routed commands and their results (last 5) are kept in `Agent.routed` and put in front of the next message the brain gets, as "(Done without you since your last reply: ...)", so "what was that song" after "next" has context.
+- Limit: English phrases only.
 
 ## Agent (`core/agent.py`)
 - Picks the provider from `EVIE_PROVIDER`: `hermes`, `gemini` or `anthropic`.
