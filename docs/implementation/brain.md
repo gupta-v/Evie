@@ -2,6 +2,8 @@
 
 Files: `providers/hermes.py`, `providers/gemini.py`, `providers/anthropic.py`, `core/prompts.py`. Chosen by `EVIE_PROVIDER`.
 
+**Idea.** Evie owns voice, the fast router and its tools; the brain is swappable behind one `stream(text)` interface. Hermes is the default because it brings sessions, memory, the phone bot and cron for free (decision 25); Gemini stays as a free fallback.
+
 ## Hermes (default, `EVIE_PROVIDER=hermes`)
 - Talks to Hermes Agent's local API server (`HERMES_URL`, default `http://127.0.0.1:8642`) with `HERMES_API_KEY`.
 - Model is set in Hermes (`hermes model`): Claude Sonnet 5.5 on the user's Claude Pro login.

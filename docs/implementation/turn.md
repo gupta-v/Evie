@@ -2,6 +2,8 @@
 
 Files: `core/main.py`, `core/agent.py`, `core/router.py`, `core/registry.py`, `core/pending.py`.
 
+**Idea.** Fixed commands ("next", "volume 40") must feel instant and work offline, so a regex router answers them before any model. Everything else goes to the brain, which streams so speech starts early. Anything that writes, sends or deletes waits for a spoken yes, and code (not the model) decides whether it ran.
+
 ```
 mic -> gate -> STT -> "You: ..."            (voice mode; text mode reads a line)
   -> Agent.stream(text)
@@ -32,6 +34,6 @@ mic -> gate -> STT -> "You: ..."            (voice mode; text mode reads a line)
 ## Approval (writes)
 1. A `risk="write"` tool called without approval does not run. `registry` remembers it and returns `NEEDS_APPROVAL` to the model, which asks the user.
 2. When Hermes is the brain the call happens in the MCP server process, so it is filed in `%TEMP%\evie-pending.json` (`core/pending.py`) and Evie's process picks it up.
-3. Next turn: `YES` regex (yes, yeah, ok, go ahead, send it, haan, ...; not "yes but ...") runs it with `approved=True`; `NO` regex tells the model it was declined; anything else drops it.
+3. Next turn: `YES` regex: the reply starts with yes, yeah, yaa, yep, sure, ok, go ahead, do it, send (it), please do, confirm, haan or haa, as Whisper writes them, and has no "but", "don't", "not" or "wait" later ("yes but change day two" is a change, not a yes) runs it with `approved=True`; `NO` regex tells the model it was declined; anything else drops it.
 4. If the model's reply does not end in a question while a write waits, Evie adds "That is not done yet: say yes to go ahead." (the model once claimed a message was sent).
 5. Leftover requests are cleared at the start of each turn: only the current turn's write can be approved.

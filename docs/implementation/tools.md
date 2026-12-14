@@ -2,6 +2,8 @@
 
 Files: `core/registry.py`, `tools/<domain>/*.py` (thin wrappers), `services/<domain>/*.py` (the real work), `mcp_server.py`.
 
+**Idea.** One registry for every tool, so the router, the approval gate, Gemini, Anthropic and the MCP server for Hermes all read the same list. A tool is a plain function; risk and speed are flags on it, so adding a tool never touches the brain. Tools return short spoken-style text, and errors come back as text too, so the model can say what went wrong.
+
 ## Contract
 A tool is a function with `@tool` (from `evie.core.registry`), type hints and a Google-style docstring with an `Args:` line per parameter. It returns a short string meant to be spoken.
 

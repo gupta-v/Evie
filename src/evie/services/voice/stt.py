@@ -1,7 +1,8 @@
-"""Listen and transcribe: record the mic until you stop talking, send to Groq Whisper.
+"""Listen and transcribe: record the mic until you stop talking, then Groq Whisper (on-device Whisper as backup).
 
-Recording is a simple loudness gate (no model): it learns the room's noise for 0.3 s, waits for you to
-start, and stops after about a second of quiet. Groq keys rotate if one is rate limited.
+Recording is a simple loudness gate (no model): it learns the room's noise (first 0.3 s, then keeps
+updating), waits for you to start, and stops after 0.7 s of quiet. Groq keys rotate if one is rate limited.
+How it works in detail: docs/implementation/voice.md.
 
 shortcut: the loudness gate misjudges noisy rooms or music playing through speakers; swap in Silero VAD
 (Pipecat ships it) when that bites. One utterance at a time, hands-free, no wake word.
