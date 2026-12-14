@@ -193,3 +193,10 @@ def test_a_wrong_language_guess_is_decoded_again_as_english(monkeypatch):
     monkeypatch.setattr(stt, "_load_local", lambda: NS(transcribe=transcribe))
     assert stt._transcribe_local(bytes(2) * 100) == "What's the weather"
     assert seen == [None, "en"]
+
+
+def test_whisper_spellings_of_evie_are_fixed(monkeypatch):
+    monkeypatch.setattr(config, "GROQ_API_KEYS", ["k1"])
+    monkeypatch.setattr(stt, "_snap_names", lambda t: t)
+    assert stt.transcribe(bytes(2), post=lambda *a, **k: R(200, "How are you, Eevee?")) == "How are you, Evie?"
+    assert stt.transcribe(bytes(2), post=lambda *a, **k: R(200, "leave it")) == "leave it"

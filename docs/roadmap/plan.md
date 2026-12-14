@@ -137,6 +137,7 @@ Done when: "any unread mail?" works.
 - One small test per non-trivial module.
 
 ## Status log
+- 2026-12-14: `stt_compare.py` on the user's voice, 8 clips: Groq turbo 0.40-0.55 s and most accurate, stays first; large-v3 no better; local base 0.55-0.7 s, close on clear speech; small 2 s (once 32 s), wrong languages; Google misses names. Fixed: "Eevee"/"Evee" -> "Evie". Open: invented single words on near-silent clips, "Play" heard as "Le" once. 219 tests.
 - 2026-12-14: history capped for Gemini and Anthropic (`EVIE_HISTORY_TURNS`, default 20, whole exchanges dropped); Hermes already compresses its own (50% threshold, last 20 messages). Routed commands (last 5) are passed to the next brain turn as a note. 218 tests.
 - 2026-12-14: `docs/implementation/` added (how the built parts work, from the code). `docs/roadmap/todo.md` added (open work as checklists, plus mail/meetings, local models and offline mode, deployment and remote access). Stale docs fixed: Hermes model and gateway autostart resolved, test count 216.
 - 2026-12-03: login item removed at the user's request; Evie now starts the Hermes gateway itself (`hermes gateway ensure`, ~1.5 s when already up). Desktop and Start menu shortcut "Evie" opens voice mode.

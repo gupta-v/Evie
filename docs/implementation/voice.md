@@ -14,7 +14,7 @@ Files: `services/voice/stt.py`, `services/voice/tts.py`, `core/main.py` (`listen
 - Local `faster-whisper` `base`, multilingual, loaded and warmed at start.
 - Prompt: example commands plus artist and song names from the music library, to bias spelling.
 - Language: auto, limited to `EVIE_LANGS` (en, hi). A wrong guess (Whisper says Bulgarian for short Indian-accented English) is decoded again as English.
-- After: phantom phrases ("thank you", "thanks for watching", ...) dropped; near-miss library names snapped to the library's spelling (`library.correct`).
+- After: phantom phrases ("thank you", "thanks for watching", ...) dropped; Whisper's spellings of the name ("Eevee", "Evee") become "Evie"; near-miss library names snapped to the library's spelling (`library.correct`).
 
 ## Text to speech (`tts.py`)
 - Order from `EVIE_TTS` (default `kokoro,edge`); if one fails the next is tried.

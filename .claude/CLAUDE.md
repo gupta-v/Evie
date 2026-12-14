@@ -8,7 +8,7 @@ You talk, it acts: controls music (termusic), answers questions (weather, Wikipe
 Why it exists: the user's earlier attempts (Eva, EDITH, Senku) are hardcoded command chains or text-only. Evie combines a real voice pipeline, an instant path for fixed commands, an LLM brain for the rest, and a safety gate on anything that writes, sends or deletes.
 
 ## Status (2026-12-03): Hermes is the brain, voice loop and tools working
-Repo: github.com/gupta-v/Evie. Work happens on **`dev`** (PR #1 `dev` -> `main` is open; `main` holds only an empty README until it is merged). Local `master` is stale, ignore it. 218 tests pass.
+Repo: github.com/gupta-v/Evie. Work happens on **`dev`** (PR #1 `dev` -> `main` is open; `main` holds only an empty README until it is merged). Local `master` is stale, ignore it. 219 tests pass.
 
 Built and verified live:
 - **Text and voice REPL** (`uv run evie`, `uv run evie --voice`). Voice is hands-free: the mic stays open, no key press, no wake word yet.
@@ -36,7 +36,7 @@ Not built: wake word, gaming mode, Hermes cron reminders, Gmail/Calendar MCP (st
 uv sync                                   # close any running Evie first (Windows locks evie.exe)
 uv run python scripts/voice_setup.py      # downloads Kokoro + Whisper models into models/, checks keys, mic, tools
 uv run evie            # text      uv run evie --voice   # talk
-uv run pytest          # 218 tests, no network, no real windows or processes
+uv run pytest          # 219 tests, no network, no real windows or processes
 ```
 Scripts: `voice_setup.py`, `mic_check.py` (live level meter + verdict), `voices_demo.py`, `stt_compare.py` (compare speech engines on the user's voice). Settings are env vars read in `utils/config.py`, listed in `docs/handbook/settings.md`. Debug: `EVIE_DEBUG=1` prints each tool call and brain errors.
 
@@ -85,7 +85,7 @@ Tools know nothing about the agent or voice code. A new tool = a function with `
 - `models/` (Kokoro, Whisper) is gitignored; `voice_setup.py` fetches it. protobuf must stay 6.x (Pipecat pin).
 
 ## Next steps (suggested order)
-1. Check the STT accuracy now (Groq first + name snapping) on the user's voice; names not in the library are still guesses. Ideas if still weak: a wake word so less audio is sent, Groq `whisper-large-v3`, a bigger on-device model on GPU.
+1. STT follow-ups (checked 2026-12-14, Groq turbo stays first): invented single words on near-silent clips, "Play" heard as "Le" once. Ideas: Groq `verbose_json` `no_speech_prob`, a wake word so less audio is sent.
 2. Hermes cron reminders to the phone.
 3. Wake word or a hotkey (decision 9 and 13: Rust ear with openWakeWord), plus a mute switch.
 4. Gaming mode (1b.5): no window-opening tools, short replies.

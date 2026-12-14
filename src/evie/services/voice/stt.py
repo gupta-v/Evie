@@ -191,6 +191,10 @@ def _wav(pcm: bytes) -> bytes:
 _PHANTOMS = {"thank you", "thanks for watching", "thank you for watching", "thanks", "you", "bye", "okay"}  # what Whisper invents from near-silence
 
 
+# Whisper's spellings of "Evie" heard on the user's voice (stt_compare, 2026-12-14); "Eevee" came 2 times in 3
+_EVIE = re.compile(r"\b(?:eevee|evee|eevie|evey)\b", re.I)
+
+
 def is_phantom(text: str) -> bool:
     return re.sub(r"[^a-z ]", "", text.lower()).strip() in _PHANTOMS
 
@@ -283,7 +287,7 @@ def transcribe(pcm: bytes, post=None) -> str:
             error = SttError("The on-device speech model failed.")
             error.__cause__ = e
             continue
-        return "" if is_phantom(text) else _snap_names(text)
+        return "" if is_phantom(text) else _snap_names(_EVIE.sub("Evie", text))
     raise error
 
 

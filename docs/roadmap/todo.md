@@ -3,7 +3,9 @@
 Open work as checklists. Details and done criteria: [plan.md](plan.md). Tick here and in `plan.md`.
 
 ## Next (suggested order)
-- [ ] Check STT accuracy on the user's voice (`scripts/stt_compare.py`, Groq first + name snapping)
+- [x] Check STT accuracy on the user's voice (2026-12-14: Groq turbo stays first; "Eevee" -> Evie fixed)
+- [ ] STT: single invented words on near-silent clips ("Ege", "Phrat."); find out what was said, then filter (e.g. Groq `no_speech_prob`)
+- [ ] STT: "Play Anuv Jain" heard as "Le Anuv Jain" once (check whether the brain still plays it)
 - [ ] Hermes cron reminders by voice ("remind me at 6") reach the phone (5.2)
 - [x] Cap conversation history; record routed turns in history (2026-12-14)
 - [ ] Wake word or hotkey, plus a mute switch
