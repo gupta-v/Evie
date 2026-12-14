@@ -86,7 +86,7 @@ Tools know nothing about the agent or voice code. A new tool = a function with `
 
 ## Next steps (suggested order)
 1. STT follow-ups (checked 2026-12-14, Groq turbo stays first): invented single words on near-silent clips, "Play" heard as "Le" once. Ideas: Groq `verbose_json` `no_speech_prob`, a wake word so less audio is sent.
-2. Reminders (ntfy, decision 31): live test once `NTFY_TOPIC` is set.
+2. Reminders (ntfy, decision 31): verified live with "1m"; still try "6pm" and by voice through Hermes (`hermes gateway restart` first).
 3. Wake word or a hotkey (decision 9 and 13: Rust ear with openWakeWord), plus a mute switch.
 4. Gaming mode (1b.5): no window-opening tools, short replies.
 5. Step 5 (TaskManager, notify/ntfy) and step 6 (Gmail/Calendar MCP).
