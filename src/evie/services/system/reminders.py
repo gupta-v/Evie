@@ -5,6 +5,9 @@ ntfy facts (docs.ntfy.sh/publish, checked 2026-12-14): the `At` header takes "6p
 "30m" or a timestamp, read in the `Timezone` header's zone; 10 seconds to 3 days ahead on ntfy.sh; a
 scheduled message is cancelled with DELETE /<topic>/<sequence id>, and Evie picks that id itself.
 
+Send only: Evie never reads or subscribes to the topic, so nothing posted there can command Evie.
+Messages for now go by Telegram (`phone.py`); ntfy is only for later.
+
 shortcut: the list of reminders is kept on this PC (~/.evie/reminders.json) and entries are dropped
 3 days after they were set, not when they fire; ask ntfy for its scheduled messages if this must be exact.
 """

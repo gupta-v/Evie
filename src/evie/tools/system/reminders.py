@@ -10,8 +10,8 @@ from evie.services.system import reminders
 @tool(risk="write")
 def remind_me(text: Annotated[str, Field(min_length=1, max_length=1000)],
               when: Annotated[str, Field(min_length=2, max_length=60)]) -> str:
-    """Set a reminder that pops up on the user's phone at a time, even if this PC is off then.
-    Works from a minute to 3 days ahead. It waits for the user's yes, so then ask "Set it?".
+    """Set a reminder that pops up on the user's phone at a later time, even if this PC is off then.
+    Only for later: to send something now use send_to_my_phone. Works from a minute to 3 days ahead. It waits for the user's yes, so then ask "Set it?".
 
     Args:
         text: What to remind them of, as it should appear on the phone.
