@@ -4,6 +4,8 @@ How the built parts work, as they are in the code today. Plans live in `docs/roa
 
 | Page | Covers |
 |---|---|
+| [orchestration.md](orchestration.md) | Processes, who starts whom, how they talk, failure handling |
+| [harness.md](harness.md) | Hermes as the harness: toolsets per platform, MCP servers, approvals, lifecycle |
 | [turn.md](turn.md) | One turn end to end: input, router, agent, approval, reply |
 | [tools.md](tools.md) | Tool contract, registry, every tool with its risk, MCP server for Hermes |
 | [brain.md](brain.md) | Providers: Hermes, Gemini, Anthropic |
