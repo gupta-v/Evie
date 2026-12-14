@@ -8,6 +8,7 @@ Open work as checklists. Details and done criteria: [plan.md](plan.md). Tick her
 - [ ] STT: "Play Anuv Jain" heard as "Le Anuv Jain" once (check whether the brain still plays it)
 - [x] Reminders by voice reach the phone (2026-12-14: ntfy scheduled delivery, works with the PC off; decision 31)
 - [ ] Reminders: live test once `NTFY_TOPIC` is set and the phone app subscribed
+- [ ] Reminders over 3 days ahead: Calendar event as the backup, plus a local queue Evie checks at start that moves it to ntfy once inside 3 days and deletes the Calendar event (needs Calendar, step 6)
 - [x] Cap conversation history; record routed turns in history (2026-12-14)
 - [ ] Wake word or hotkey, plus a mute switch
 - [ ] Gaming mode (1b.5): no window-opening tools, short replies
