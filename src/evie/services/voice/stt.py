@@ -4,7 +4,7 @@ Recording is a simple loudness gate (no model): it learns the room's noise for 0
 start, and stops after about a second of quiet. Groq keys rotate if one is rate limited.
 
 shortcut: the loudness gate misjudges noisy rooms or music playing through speakers; swap in Silero VAD
-(Pipecat ships it) when that bites. One utterance at a time, push-to-talk only.
+(Pipecat ships it) when that bites. One utterance at a time, hands-free, no wake word.
 """
 import io
 import re

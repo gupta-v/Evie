@@ -1,6 +1,6 @@
 """Hermes Agent as the brain, through its local API server. Hermes keeps the history and runs its own tools.
 
-Evie's tools are not connected to Hermes yet (plan H.5); the fast router still runs them directly.
+Evie's tools reach Hermes over MCP (`evie.mcp_server`); the fast router still runs fixed commands directly.
 """
 import datetime
 import json

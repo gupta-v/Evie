@@ -25,7 +25,7 @@ Each step runs on its own. Tick when done.
 
 ## Detailed plan
 
-Tasks, files and done criteria per step: [plan.md](../implementation/plan.md). Open work as checklists: [todo.md](../implementation/todo.md). Next: **H**, then **P**, then 5 and 6 (mail/calendar). See `.claude/CLAUDE.md` for the suggested order.
+Tasks, files and done criteria per step: [plan.md](plan.md). Open work as checklists: [todo.md](todo.md). Next: **H**, then **P**, then 5 and 6 (mail/calendar). See `.claude/CLAUDE.md` for the suggested order.
 
 ## After MVP
 

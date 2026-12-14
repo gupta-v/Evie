@@ -26,7 +26,8 @@ Not built: wake word, gaming mode, Hermes cron reminders, Gmail/Calendar MCP (st
 ## Read first
 - `docs/handbook/`: setup, usage, settings (every env var), troubleshooting. Written for a new user, accurate to the code.
 - `docs/decisions/decisions.md`: decision log and open questions. Check before changing direction.
-- `docs/roadmap/roadmap.md` (steps, status), `docs/implementation/plan.md` (tasks per step, newest-first status log at the bottom) and `docs/implementation/todo.md` (open work as checklists). Keep them updated as work lands.
+- `docs/roadmap/roadmap.md` (steps, status), `docs/roadmap/plan.md` (tasks per step, newest-first status log at the bottom) and `docs/roadmap/todo.md` (open work as checklists). Keep them updated as work lands.
+- `docs/implementation/`: how the built parts work (turn, tools, brain, voice, music, system). Update with the code.
 - `docs/architecture/overview.md` and `flow.md`: design notes (partly aspirational: Rust/Go/React layers are later phases).
 - `docs/references/prior-art.md`: what to take from Eva, EDITH, Senku, the two Jarvis repos, termusic.
 
