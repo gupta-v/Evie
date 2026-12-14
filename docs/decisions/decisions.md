@@ -52,7 +52,7 @@ File tools (2026-12-03): `find_files`, `open_file`, `read_file` (text, PDF via `
 | Question | Leaning | Blocks |
 |---|---|---|
 | Hermes Agent as core, or own brain plus Agent SDK? | Resolved: Hermes (25) | done |
-| Which model does Hermes use? Installed default is `upstage/solar-mini4:free` (Nous Portal) | measure latency and tool calling first; free models may be too weak | step H |
+| Which model does Hermes use? | Resolved: Claude Sonnet 5.5 on the user's Claude Pro login (2026-11-30, status log) | done |
 | Can Hermes' own terminal, file and browser tools be switched off for the API server? | Resolved: yes, `hermes tools disable --platform api_server` (30) | done |
 | Hermes in Docker (30.5): can it reach Evie's MCP server and keep memory and cron working? | spike after H | step H |
 | Phone platform: Telegram or ntfy? | Resolved: Telegram, the user's own bot, token in Hermes `.env`; unknown users must be paired | done |
@@ -62,6 +62,6 @@ File tools (2026-12-03): `find_files`, `open_file`, `read_file` (text, PDF via `
 | Termusic server on this PC with real library? | ask user | step 2 |
 | Headset or speakers, Discord at the same time? Where does Evie's voice play? | User has a Bluetooth headset (mic often silent, call mode degrades audio) and a quiet PC mic; a wired or USB mic would fix it | step 4 |
 | Which STT for the user's accent and Hinglish (local base, small, Groq, Google)? | run `scripts/stt_compare.py`, then decide | step 4 |
-| Autostart at login? Tray icon only or status window? | tray only, autostart yes (confirm) | step 4 |
+| Autostart at login? Tray icon only or status window? | No login item (user's choice, 2026-12-03): Evie starts the Hermes gateway itself; tray icon open | step 4 |
 | Custom "Evie" wake word: train with openWakeWord or use Porcupine? | train openWakeWord | step 4 |
 | Memory store | SQLite then pgvector | phase 5 |

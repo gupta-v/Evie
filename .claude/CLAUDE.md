@@ -8,7 +8,7 @@ You talk, it acts: controls music (termusic), answers questions (weather, Wikipe
 Why it exists: the user's earlier attempts (Eva, EDITH, Senku) are hardcoded command chains or text-only. Evie combines a real voice pipeline, an instant path for fixed commands, an LLM brain for the rest, and a safety gate on anything that writes, sends or deletes.
 
 ## Status (2026-12-03): Hermes is the brain, voice loop and tools working
-Repo: github.com/gupta-v/Evie. Work happens on **`dev`** (PR #1 `dev` -> `main` is open; `main` holds only an empty README until it is merged). Local `master` is stale, ignore it. 207 tests pass.
+Repo: github.com/gupta-v/Evie. Work happens on **`dev`** (PR #1 `dev` -> `main` is open; `main` holds only an empty README until it is merged). Local `master` is stale, ignore it. 216 tests pass.
 
 Built and verified live:
 - **Text and voice REPL** (`uv run evie`, `uv run evie --voice`). Voice is hands-free: the mic stays open, no key press, no wake word yet.
@@ -26,7 +26,7 @@ Not built: wake word, gaming mode, Hermes cron reminders, Gmail/Calendar MCP (st
 ## Read first
 - `docs/handbook/`: setup, usage, settings (every env var), troubleshooting. Written for a new user, accurate to the code.
 - `docs/decisions/decisions.md`: decision log and open questions. Check before changing direction.
-- `docs/roadmap/roadmap.md` (steps, status) and `plan.md` (tasks per step, newest-first status log at the bottom).
+- `docs/roadmap/roadmap.md` (steps, status), `docs/implementation/plan.md` (tasks per step, newest-first status log at the bottom) and `docs/implementation/todo.md` (open work as checklists). Keep them updated as work lands.
 - `docs/architecture/overview.md` and `flow.md`: design notes (partly aspirational: Rust/Go/React layers are later phases).
 - `docs/references/prior-art.md`: what to take from Eva, EDITH, Senku, the two Jarvis repos, termusic.
 
@@ -35,7 +35,7 @@ Not built: wake word, gaming mode, Hermes cron reminders, Gmail/Calendar MCP (st
 uv sync                                   # close any running Evie first (Windows locks evie.exe)
 uv run python scripts/voice_setup.py      # downloads Kokoro + Whisper models into models/, checks keys, mic, tools
 uv run evie            # text      uv run evie --voice   # talk
-uv run pytest          # 207 tests, no network, no real windows or processes
+uv run pytest          # 216 tests, no network, no real windows or processes
 ```
 Scripts: `voice_setup.py`, `mic_check.py` (live level meter + verdict), `voices_demo.py`, `stt_compare.py` (compare speech engines on the user's voice). Settings are env vars read in `utils/config.py`, listed in `docs/handbook/settings.md`. Debug: `EVIE_DEBUG=1` prints each tool call and brain errors.
 

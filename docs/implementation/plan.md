@@ -1,6 +1,6 @@
 # Implementation plan
 
-Detailed, step by step. High-level view and phases: [roadmap.md](roadmap.md). Tick boxes as work lands. Update the status log at the bottom.
+Detailed, step by step. High-level view and phases: [roadmap.md](../roadmap/roadmap.md). Tick boxes as work lands. Update the status log at the bottom.
 
 Conventions: package `src/evie`, run `uv run evie`, test `uv run pytest`. A new tool is a file in `tools/` plus an import in `tools/__init__.py`. Services (clients, background jobs) live in `services/`. Tools never import the agent or voice code.
 
@@ -106,7 +106,7 @@ Router stays in front, so "next" never reaches Hermes. Open: routed turns are no
 Replaces the TaskManager and `notify()` plan for scheduled and phone work (decision 28).
 | # | Task | Done when |
 |---|---|---|
-| 5.1 | [ ] (2026-11-30: Telegram paired, round trip works, replies 7.4 s first and 3.0 s next on the free model; login autostart open) `hermes gateway` running at login; connect the phone platform | A test message arrives |
+| 5.1 | [x] (2026-11-30: Telegram paired, round trip works; 2026-12-03: Evie starts the gateway itself, no login item) `hermes gateway` running; connect the phone platform | A test message arrives |
 | 5.2 | [ ] Cron job by voice ("remind me at 6") | It reaches the phone |
 | 5.3 | [x] (2026-12-03, `tools/system/coding.py`) `run_claude_code(task, folder)`: write risk, argv only, no `--dangerously-skip-permissions` (decision 29) | A task starts after a "yes" |
 
@@ -137,6 +137,7 @@ Done when: "any unread mail?" works.
 - One small test per non-trivial module.
 
 ## Status log
+- 2026-12-14: `docs/implementation/todo.md` added, `plan.md` moved to `docs/implementation/` (open work as checklists, plus mail/meetings, local models and offline mode, deployment and remote access). Stale docs fixed: Hermes model and gateway autostart resolved, test count 216.
 - 2026-12-03: login item removed at the user's request; Evie now starts the Hermes gateway itself (`hermes gateway ensure`, ~1.5 s when already up). Desktop and Start menu shortcut "Evie" opens voice mode.
 - 2026-12-03: fuzzy app names (stdlib `difflib`, like Eva's fuzzywuzzy): misheard "gost of tsushima", "valorent", "what s app", "discort" open the right app; cutoff 0.85 so "photoshop" does not open Photos.
 - 2026-12-03: Hermes gateway starts at login (Startup folder item `Hermes_Gateway.vbs`, no admin). Evie says "One moment." when a reply takes over 2.5 s. `list_apps` lists installed apps and games. 214 tests.
