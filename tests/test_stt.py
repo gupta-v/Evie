@@ -195,7 +195,8 @@ def test_a_wrong_language_guess_is_decoded_again_as_english(monkeypatch):
     assert seen == [None, "en"]
 
 
-def test_whisper_spellings_of_evie_are_fixed(monkeypatch):
+def test_evie_spellings(monkeypatch):
+    """Whisper's "Eevee" becomes "Evie"; other words are left alone."""
     monkeypatch.setattr(config, "GROQ_API_KEYS", ["k1"])
     monkeypatch.setattr(stt, "_snap_names", lambda t: t)
     assert stt.transcribe(bytes(2), post=lambda *a, **k: R(200, "How are you, Eevee?")) == "How are you, Evie?"

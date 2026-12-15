@@ -75,7 +75,8 @@ def test_time_is_answered_without_the_model():
     assert route("what time is it in London") is None
 
 
-def test_the_brain_hears_about_routed_commands_once(monkeypatch):
+def test_routed_note_sent_once(monkeypatch):
+    """The brain hears about routed commands ("next") on its next turn, and only once."""
     from evie.core import agent as agent_mod, registry
 
     seen = []

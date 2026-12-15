@@ -8,9 +8,11 @@ from evie.core import pending, registry, router
 STUCK = "I got stuck on that one."
 BUSY = "My brain is busy right now, try again in a moment."
 NOT_YET = " That is not done yet: say yes to go ahead."
-# spoken yes as Whisper writes it; "yes, but change day two" is a change, not a yes
-YES = re.compile(r"^\W*(yes|yeah|yea|yaa+|ya|yah|yep|yup|sure|ok|okay|go ahead|do it|send it|send|please do|confirm|haan|haa)\b"
-                 r"(?!.*\b(but|don't|not|wait)\b)", re.I)
+# a spoken yes as Whisper writes it, and nothing else: "yeah, set it to serve Amazon" changes the request,
+# so it must not run the old one (2026-12-15). Every word of the reply has to be one of these.
+_OK = (r"(?:yes|yeah|yea|yaa+|ya|yah|yep|yup|sure|ok|okay|go ahead|do it|send it|send|set it|please do|please"
+       r"|confirm|haan|haa|now|thanks|thank you)")
+YES = re.compile(rf"^\W*{_OK}(?:\W+{_OK})*\W*$", re.I)
 NO = re.compile(r"^\W*(no|nope|nah|cancel|don't|do not)\b", re.I)
 
 
@@ -39,6 +41,8 @@ class Agent:
                 text = f"The user approved. Result of {name}: {out}. Tell them briefly."
             elif NO.match(text):
                 text = "The user declined. Acknowledge briefly."
+            else:  # not a plain yes: nothing runs; the model redoes the call with the change and asks again
+                text = f"Not approved, nothing was done. The user replied: {text}"
         else:
             fast = router.route(text)
             if fast:  # fixed command: run the tool, speak its result, skip the LLM

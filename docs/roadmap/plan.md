@@ -137,6 +137,7 @@ Done when: "any unread mail?" works.
 - One small test per non-trivial module.
 
 ## Status log
+- 2026-12-15: voice test found two bugs. (1) "in 20 seconds" was refused after the yes: the check measured from ntfy's reply (0.8 s later) against a time ntfy rounds down; now it counts from sending. (2) "Yeah, set it to serve Amazon" counted as a yes and would have run the old text; now only a reply made entirely of yes words approves, anything else goes back to the model as not approved. 224 tests.
 - 2026-12-15: Hermes' ntfy platform was listening on Evie's reminder topic (the gateway, started by Evie, inherited `NTFY_TOPIC`) and replied to a reminder with a pairing code. Fixed: Hermes and Claude Code start with `config.child_env()` (no `.env` values); gateway restarted clean (platforms: api_server, telegram), pending pairing cleared. Reminder limits now in code: under 20 s is deleted from ntfy again; the confirmation speaks ntfy's own delivery time. "20s" verified live. 223 tests.
 - 2026-12-14: reminders live: "1m" reminder set in 0.81 s and arrived on the phone on time (ntfy, priority high, with `NTFY_TOKEN`); a 10-minute one was cancelled at once (DELETE accepted). Clock times and voice through Hermes not tried yet.
 - 2026-12-14: reminders: `remind_me`, `list_reminders`, `cancel_reminder` (`services/system/reminders.py`). ntfy holds the message until the time (`At` header, IST), so the PC can be off; 10 s to 3 days ahead; cancel by our own sequence id. Setting and cancelling ask first. Exposed to Hermes. Not run live yet (no `NTFY_TOPIC`). 221 tests.

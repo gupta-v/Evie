@@ -3,7 +3,8 @@ import os
 from evie.utils import config
 
 
-def test_programs_evie_starts_do_not_get_evies_own_settings(monkeypatch, tmp_path):
+def test_child_env_drops_evie_keys(monkeypatch, tmp_path):
+    """Programs Evie starts (Hermes, Claude Code) do not get the keys from Evie's .env."""
     env = tmp_path / ".env"
     env.write_text("NTFY_TOPIC=secret\nTELEGRAM_BOT_TOKEN=t\n", encoding="utf-8")
     monkeypatch.setattr(config, "ENV_FILE", env)

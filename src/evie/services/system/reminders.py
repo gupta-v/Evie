@@ -63,6 +63,7 @@ def schedule(text: str, when: str) -> float:
     if not when.isascii():  # HTTP headers are ASCII only
         raise ReminderError("Say the time in English, like 6pm or tomorrow 9am.")
     sid = "evie-" + secrets.token_hex(6)
+    sent = time.time()  # "20s" counts from here; ntfy's time is whole seconds, rounded down
     r = _request("POST", "", content=text.encode("utf-8"), headers={
         "Title": "Reminder", "Tags": "alarm_clock", "Priority": "high",
         "At": when, "Timezone": config.TIMEZONE, "X-Sequence-ID": sid})
@@ -75,7 +76,7 @@ def schedule(text: str, when: str) -> float:
     except (ValueError, KeyError, TypeError):
         _request("DELETE", f"/{sid}")
         raise ReminderError("The reminder service gave no time back, so I cancelled it.") from None
-    if at - time.time() < MIN_LEAD:
+    if at - int(sent) < MIN_LEAD:
         _request("DELETE", f"/{sid}")
         raise ReminderError(f"That is less than {MIN_LEAD} seconds away, so I didn't set it.")
     _save(_load() + [{"id": sid, "text": text, "at": at}])

@@ -33,9 +33,10 @@ def test_pending_cannot_name_a_tool_that_is_not_a_write(monkeypatch, tmp_path):
 
 
 def test_spoken_yes_as_it_is_heard():
-    for said in ["Yaa, Send It!", "yes", "Yeah send it.", "haan", "Send it now"]:
+    for said in ["Yaa, Send It!", "yes", "Yeah send it.", "haan", "Send it now", "Yeah, sure.", "Sure."]:
         assert YES.match(said), said
-    for said in ["You can text me but with the links.", "yes but change day two", "ok, wait", "yesterday"]:
+    for said in ["You can text me but with the links.", "yes but change day two", "ok, wait", "yesterday",
+                 "Yeah, set it to serve Amazon."]:
         assert not YES.match(said), said
 
 

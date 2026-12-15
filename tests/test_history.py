@@ -1,7 +1,8 @@
 from evie.utils.history import trim
 
 
-def test_trim_keeps_whole_recent_turns():
+def test_trim_whole_turns():
+    """Old turns are dropped whole, so a tool result never loses its call."""
     h = [{"role": "user", "content": "one"}, {"role": "assistant", "content": [1]},
          {"role": "user", "content": [{"type": "tool_result"}]}, {"role": "assistant", "content": [2]},
          {"role": "user", "content": "two"}, {"role": "assistant", "content": [3]},

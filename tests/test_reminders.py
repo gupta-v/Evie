@@ -22,7 +22,8 @@ def fake_ntfy(monkeypatch, tmp_path, lead):
     return calls
 
 
-def test_reminder_is_scheduled_on_ntfy_after_approval_and_can_be_cancelled(monkeypatch, tmp_path):
+def test_schedule_list_cancel(monkeypatch, tmp_path):
+    """A reminder waits for approval, goes to ntfy with the time, is listed, and is cancelled on ntfy."""
     calls = fake_ntfy(monkeypatch, tmp_path, lead=600)
 
     args = {"text": "call mom", "when": "10m"}
@@ -39,7 +40,8 @@ def test_reminder_is_scheduled_on_ntfy_after_approval_and_can_be_cancelled(monke
     assert registry.call("list_reminders", {}) == "no reminders set"
 
 
-def test_a_reminder_under_the_minimum_is_cancelled_by_code_not_left_to_the_model(monkeypatch, tmp_path):
+def test_too_soon_is_cancelled(monkeypatch, tmp_path):
+    """Under 20 s away per ntfy's reply: code deletes it from ntfy again (not left to the model)."""
     calls = fake_ntfy(monkeypatch, tmp_path, lead=reminders.MIN_LEAD - 5)
     out = registry.call("remind_me", {"text": "x", "when": "15s"}, approved=True)
     assert "less than 20 seconds" in out
@@ -48,6 +50,23 @@ def test_a_reminder_under_the_minimum_is_cancelled_by_code_not_left_to_the_model
     assert registry.call("list_reminders", {}) == "no reminders set"
 
 
-def test_without_a_topic_evie_says_what_is_missing(monkeypatch):
+def test_no_topic(monkeypatch):
+    """Without NTFY_TOPIC Evie says what is missing."""
     monkeypatch.setattr(config, "NTFY_TOPIC", None)
     assert "NTFY_TOPIC" in registry.call("remind_me", {"text": "x", "when": "6pm"}, approved=True)
+
+
+def test_min_lead_counts_from_send(monkeypatch, tmp_path):
+    """"20s" is allowed: the lead counts from sending, though the reply comes 0.8 s later and ntfy rounds down."""
+    clock = [1_000_000.6]
+    monkeypatch.setattr(time, "time", lambda: clock[0])
+
+    def request(method, url, headers, timeout, **kw):
+        at = int(clock[0]) + reminders.MIN_LEAD  # ntfy: whole seconds from when it got the message
+        clock[0] += 0.8  # the reply arrives 0.8 s later
+        return httpx.Response(200, json={"time": at}, request=httpx.Request(method, url))
+
+    monkeypatch.setattr(httpx, "request", request)
+    monkeypatch.setattr(reminders, "FILE", tmp_path / "reminders.json")
+    monkeypatch.setattr(config, "NTFY_TOPIC", "secret-topic")
+    assert reminders.schedule("x", "20s") == 1_000_000 + reminders.MIN_LEAD
