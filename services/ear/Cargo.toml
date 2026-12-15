@@ -1,0 +1,17 @@
+[package]
+name = "evie-ear"
+version = "0.1.0"
+edition = "2021"
+description = "Evie's ear: mic and wake word, always on, small (decisions 9, 13)"
+
+# no src/ (decision 32): sources sit next to this file
+[[bin]]
+name = "evie-ear"
+path = "main.rs"
+
+[dependencies]
+ort = "2.0.0-rc.15"
+hound = "3.5.1"
+
+[profile.release]
+opt-level = 3
