@@ -12,9 +12,17 @@ NOT_YET = " That is not done yet: say yes to go ahead."
 # A spoken yes, and nothing else: "yeah, set it to serve Amazon" changes the request, so it must not run
 # the old one. Whisper misspells short words ("set it" came out "Seteh it"), so each word may be a close
 # spelling (0.75: "seteh"~"set" passes, "not"~"now", "wait"~"it" and "seven"~"send" do not).
-_YES_CORE = {"yes", "yeah", "yea", "ya", "yaa", "yaaa", "yah", "yep", "yup", "sure", "ok", "okay", "go", "do", "send",
-             "set", "confirm", "haan", "haa", "please"}
-_YES_EXTRA = {"ahead", "it", "now", "thanks", "thank", "you"}  # fine around a yes, not a yes alone
+_YES_CORE = {"yes", "yeah", "yea", "ya", "yaa", "yaaa", "yah", "yep", "yup", "yus", "sure", "ok", "okay", "alright",
+             "go", "do", "send", "set", "confirm", "proceed", "please", "absolutely", "definitely", "correct", "right",
+             "fine", "perfect", "great", "cool", "done", "haan", "haa", "haanji", "ji", "theek", "thik", "bilkul",
+             "kar", "karo", "bhej", "bhejo", "chalo"}
+# fine around a yes, never a yes alone: "hey Evie, yes, send the message", "haan bhej do"
+_YES_EXTRA = {"ahead", "it", "that", "this", "one", "the", "now", "thanks", "thank", "you", "hey", "evie", "for", "me",
+              "and", "just", "go", "reminder", "message", "text", "hai", "de", "dena", "do", "ho"}
+
+# any of these, as heard, means not a yes, before any close-spelling match ("band karo"~"and", "dont"~"done")
+_NEVER = {"no", "nope", "nah", "not", "dont", "don", "never", "cancel", "stop", "wait", "hold", "later", "but",
+          "nahi", "nahin", "na", "mat", "ruko", "band", "mana"}
 
 
 def _yes_word(w: str, words: set) -> bool:
@@ -23,8 +31,8 @@ def _yes_word(w: str, words: set) -> bool:
 
 def is_yes(text: str) -> bool:
     """True if every word of `text` is a yes word (or a close spelling of one) and at least one is a real yes."""
-    words = re.findall(r"[a-z]+", text.lower())
-    return (bool(words) and all(_yes_word(w, _YES_CORE | _YES_EXTRA) for w in words)
+    words = re.findall(r"[a-z]+", text.lower().replace("'", ""))
+    return (bool(words) and not _NEVER & set(words) and all(_yes_word(w, _YES_CORE | _YES_EXTRA) for w in words)
             and any(_yes_word(w, _YES_CORE) for w in words))
 NO = re.compile(r"^\W*(no|nope|nah|cancel|don't|do not)\b", re.I)
 

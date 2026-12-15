@@ -34,10 +34,14 @@ def test_pending_cannot_name_a_tool_that_is_not_a_write(monkeypatch, tmp_path):
 
 def test_spoken_yes_as_it_is_heard():
     for said in ["Yaa, Send It!", "yes", "Yeah send it.", "haan", "Send it now", "Yeah, sure.", "Sure.",
-                 "Yeah, Seteh it. Seteh it. Seteh it.", "Seteh, yes.", "Go ahead."]:
+                 "Yeah, Seteh it. Seteh it. Seteh it.", "Seteh, yes.", "Go ahead.", "Yes, do it.", "Send it.",
+                 "Set it.", "Hey Evie, yes, send the message.", "Absolutely.", "Go for it.", "Alright, do it.",
+                 "Haan bhej do.", "Theek hai.", "Kar do.", "Correct.", "Yes please, set the reminder."]:
         assert is_yes(said), said
     for said in ["You can text me but with the links.", "yes but change day two", "ok, wait", "yesterday",
-                 "Yeah, set it to serve Amazon.", "No.", "not now", "seven", "Thank you.", "now"]:
+                 "Yeah, set it to serve Amazon.", "No.", "not now", "seven", "Thank you.", "now",
+                 "Hey Evie.", "Yes, but for 7 pm.", "Set it for tomorrow.", "Send it to mom.", "Band karo.",
+                 "Dont.", "Don't send.", "Nahi.", "Haan nahi.", "Mat bhejo."]:
         assert not is_yes(said), said
 
 
