@@ -203,7 +203,7 @@ def is_phantom(text: str) -> bool:
 _local = None
 _local_lock = threading.Lock()
 _hint_cache: list[str] = []
-_STYLE = "Hey Evie. What's the weather in Kolhapur? Play Anuv Jain. Search something. Next song. Volume up. "  # shows Whisper the kind of sentences to expect
+_STYLE = "Hey Evie. What's the weather in Kolhapur? Play Anuv Jain. Search something. Next song. Volume up. Yes, set it. "  # shows Whisper the kind of sentences to expect
 
 
 def _prompt() -> str:

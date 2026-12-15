@@ -1,4 +1,5 @@
 """Talker: picks a provider from config, owns the 'stuck' fallback. Heavy work goes to tasks later."""
+import difflib
 import re
 
 import evie.tools  # noqa: F401  (registers tools)
@@ -8,11 +9,23 @@ from evie.core import pending, registry, router
 STUCK = "I got stuck on that one."
 BUSY = "My brain is busy right now, try again in a moment."
 NOT_YET = " That is not done yet: say yes to go ahead."
-# a spoken yes as Whisper writes it, and nothing else: "yeah, set it to serve Amazon" changes the request,
-# so it must not run the old one (2026-12-15). Every word of the reply has to be one of these.
-_OK = (r"(?:yes|yeah|yea|yaa+|ya|yah|yep|yup|sure|ok|okay|go ahead|do it|send it|send|set it|please do|please"
-       r"|confirm|haan|haa|now|thanks|thank you)")
-YES = re.compile(rf"^\W*{_OK}(?:\W+{_OK})*\W*$", re.I)
+# A spoken yes, and nothing else: "yeah, set it to serve Amazon" changes the request, so it must not run
+# the old one. Whisper misspells short words ("set it" came out "Seteh it"), so each word may be a close
+# spelling (0.75: "seteh"~"set" passes, "not"~"now", "wait"~"it" and "seven"~"send" do not).
+_YES_CORE = {"yes", "yeah", "yea", "ya", "yaa", "yaaa", "yah", "yep", "yup", "sure", "ok", "okay", "go", "do", "send",
+             "set", "confirm", "haan", "haa", "please"}
+_YES_EXTRA = {"ahead", "it", "now", "thanks", "thank", "you"}  # fine around a yes, not a yes alone
+
+
+def _yes_word(w: str, words: set) -> bool:
+    return w in words or bool(difflib.get_close_matches(w, words, 1, 0.75))
+
+
+def is_yes(text: str) -> bool:
+    """True if every word of `text` is a yes word (or a close spelling of one) and at least one is a real yes."""
+    words = re.findall(r"[a-z]+", text.lower())
+    return (bool(words) and all(_yes_word(w, _YES_CORE | _YES_EXTRA) for w in words)
+            and any(_yes_word(w, _YES_CORE) for w in words))
 NO = re.compile(r"^\W*(no|nope|nah|cancel|don't|do not)\b", re.I)
 
 
@@ -36,13 +49,14 @@ class Agent:
         if self.pending:
             name, args = self.pending
             self.pending = None
-            if YES.match(text):
+            if is_yes(text):
                 out = registry.call(name, args, approved=True)
                 text = f"The user approved. Result of {name}: {out}. Tell them briefly."
             elif NO.match(text):
                 text = "The user declined. Acknowledge briefly."
             else:  # not a plain yes: nothing runs; the model redoes the call with the change and asks again
-                text = f"Not approved, nothing was done. The user replied: {text}"
+                text = ("Not approved, so nothing was done and nothing is waiting. If they still want it, with any change "
+                        f"they gave, call the tool again; it will ask them. The user replied: {text}")
         else:
             fast = router.route(text)
             if fast:  # fixed command: run the tool, speak its result, skip the LLM

@@ -249,7 +249,7 @@ def test_unrelated_reply_drops_pending(agent):
     agent.respond("go")
     agent.respond("what time is it")
     assert agent.pending is None and RAN == []
-    assert agent.provider.seen[-1] == "Not approved, nothing was done. The user replied: what time is it"
+    assert agent.provider.seen[-1] == "Not approved, so nothing was done and nothing is waiting. If they still want it, with any change they gave, call the tool again; it will ask them. The user replied: what time is it"
 
 
 # --- add by name, and never report an add that did not happen ---
