@@ -15,7 +15,7 @@ def test_claude_code_waits_for_yes_then_opens_in_the_named_project(monkeypatch, 
     started = []
     monkeypatch.setattr(config, "PROJECTS_DIR", tmp_path)
     monkeypatch.setattr(coding.shutil, "which", lambda n: f"C:/bin/{n}.exe")
-    monkeypatch.setattr(coding.subprocess, "Popen", lambda argv: started.append(argv))
+    monkeypatch.setattr(coding.subprocess, "Popen", lambda argv, **kw: started.append(argv))
 
     args = {"task": "plan a login page; then build it", "project": "the evie"}
     assert registry.call("run_claude_code", args) == registry.NEEDS_APPROVAL

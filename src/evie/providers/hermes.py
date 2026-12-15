@@ -80,7 +80,8 @@ def _start_gateway() -> None:
         raise RuntimeError("Hermes is not installed (see docs/handbook/setup.md), or set EVIE_PROVIDER=gemini.")
     print("[starting Hermes...]", flush=True)
     try:
-        done = subprocess.run([hermes, "gateway", "ensure", "--timeout", "90"], capture_output=True, timeout=120)
+        done = subprocess.run([hermes, "gateway", "ensure", "--timeout", "90"], capture_output=True, timeout=120,
+                              env=config.child_env())
     except subprocess.TimeoutExpired:
         done = None
     if done is None or done.returncode != 0:

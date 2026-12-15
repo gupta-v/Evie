@@ -2,10 +2,18 @@
 import os
 from pathlib import Path
 
-from dotenv import load_dotenv
+from dotenv import dotenv_values, load_dotenv
 
 # Evie's own .env, also when started from another folder (Claude Code hooks run in the project's)
-load_dotenv(Path(__file__).resolve().parents[3] / ".env")
+ENV_FILE = Path(__file__).resolve().parents[3] / ".env"
+load_dotenv(ENV_FILE)
+
+
+def child_env() -> dict:
+    """The environment for programs Evie starts (Hermes, Claude Code), without Evie's own .env values:
+    Hermes switched on its ntfy platform from an inherited NTFY_TOPIC and answered Evie's reminders."""
+    own = {k.upper() for k in dotenv_values(ENV_FILE)}  # Windows names ignore case
+    return {k: v for k, v in os.environ.items() if k.upper() not in own}
 
 PROVIDER = os.getenv("EVIE_PROVIDER", "gemini").lower()
 # Gemini free tier allows ~5 requests a minute per model; a comma list lets Evie move to the next model when one is limited

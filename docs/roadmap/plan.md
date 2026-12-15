@@ -137,6 +137,7 @@ Done when: "any unread mail?" works.
 - One small test per non-trivial module.
 
 ## Status log
+- 2026-12-15: Hermes' ntfy platform was listening on Evie's reminder topic (the gateway, started by Evie, inherited `NTFY_TOPIC`) and replied to a reminder with a pairing code. Fixed: Hermes and Claude Code start with `config.child_env()` (no `.env` values); gateway restarted clean (platforms: api_server, telegram), pending pairing cleared. Reminder limits now in code: under 20 s is deleted from ntfy again; the confirmation speaks ntfy's own delivery time. "20s" verified live. 223 tests.
 - 2026-12-14: reminders live: "1m" reminder set in 0.81 s and arrived on the phone on time (ntfy, priority high, with `NTFY_TOKEN`); a 10-minute one was cancelled at once (DELETE accepted). Clock times and voice through Hermes not tried yet.
 - 2026-12-14: reminders: `remind_me`, `list_reminders`, `cancel_reminder` (`services/system/reminders.py`). ntfy holds the message until the time (`At` header, IST), so the PC can be off; 10 s to 3 days ahead; cancel by our own sequence id. Setting and cancelling ask first. Exposed to Hermes. Not run live yet (no `NTFY_TOPIC`). 221 tests.
 - 2026-12-14: `stt_compare.py` on the user's voice, 8 clips: Groq turbo 0.40-0.55 s and most accurate, stays first; large-v3 no better; local base 0.55-0.7 s, close on clear speech; small 2 s (once 32 s), wrong languages; Google misses names. Fixed: "Eevee"/"Evee" -> "Evie". Open: invented single words on near-silent clips, "Play" heard as "Le" once. 219 tests.

@@ -8,8 +8,9 @@ scheduled message is cancelled with DELETE /<topic>/<sequence id>, and Evie pick
 Send only: Evie never reads or subscribes to the topic, so nothing posted there can command Evie.
 Messages for now go by Telegram (`phone.py`); ntfy is only for later.
 
-shortcut: the list of reminders is kept on this PC (~/.evie/reminders.json) and entries are dropped
-3 days after they were set, not when they fire; ask ntfy for its scheduled messages if this must be exact.
+Limits are checked in code, not left to the model: ntfy's reply gives the delivery time it parsed, and
+a reminder under MIN_LEAD seconds away is cancelled at once. The spoken confirmation comes from that time,
+so a misread "6pm" shows up as the wrong time instead of a silent mistake.
 """
 import json
 import secrets
@@ -20,6 +21,10 @@ from evie.utils import config
 
 FILE = Path.home() / ".evie" / "reminders.json"
 HOLD = 3 * 24 * 3600  # ntfy.sh keeps a message at most 3 days ahead
+MIN_LEAD = 20  # seconds; ntfy itself allows 10 (user's choice, 2026-12-15)
+
+
+TOO_FAR = "I can't set that time. Reminders work from 20 seconds to 3 days ahead, like 6pm or tomorrow 9am."
 
 
 class ReminderError(Exception):
@@ -45,7 +50,7 @@ def _load() -> list[dict]:
         items = json.loads(FILE.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return []
-    return [r for r in items if r.get("set", 0) > time.time() - HOLD]
+    return [r for r in items if r.get("at", 0) > time.time()]  # delivered ones drop out
 
 
 def _save(items: list[dict]) -> None:
@@ -53,7 +58,8 @@ def _save(items: list[dict]) -> None:
     FILE.write_text(json.dumps(items), encoding="utf-8")
 
 
-def schedule(text: str, when: str) -> None:
+def schedule(text: str, when: str) -> float:
+    """Schedule `text` on ntfy at `when`; returns the delivery time (Unix seconds) ntfy reports."""
     if not when.isascii():  # HTTP headers are ASCII only
         raise ReminderError("Say the time in English, like 6pm or tomorrow 9am.")
     sid = "evie-" + secrets.token_hex(6)
@@ -61,10 +67,19 @@ def schedule(text: str, when: str) -> None:
         "Title": "Reminder", "Tags": "alarm_clock", "Priority": "high",
         "At": when, "Timezone": config.TIMEZONE, "X-Sequence-ID": sid})
     if r.status_code == 400:
-        raise ReminderError("I can't set that time. Reminders work from 20 seconds to 3 days ahead, like 6pm or tomorrow 9am.")
+        raise ReminderError(TOO_FAR)
     if r.status_code != 200:
         raise ReminderError(f"The reminder service failed ({r.status_code}).")
-    _save(_load() + [{"id": sid, "text": text, "when": when, "set": time.time()}])
+    try:
+        at = float(r.json()["time"])
+    except (ValueError, KeyError, TypeError):
+        _request("DELETE", f"/{sid}")
+        raise ReminderError("The reminder service gave no time back, so I cancelled it.") from None
+    if at - time.time() < MIN_LEAD:
+        _request("DELETE", f"/{sid}")
+        raise ReminderError(f"That is less than {MIN_LEAD} seconds away, so I didn't set it.")
+    _save(_load() + [{"id": sid, "text": text, "at": at}])
+    return at
 
 
 def pending() -> list[dict]:

@@ -55,7 +55,7 @@ def run_claude_code(task: Annotated[str, Field(max_length=2000)] = "", project: 
         return "Windows Terminal or Claude Code isn't installed where I can find it."
     # argv list, never a shell string; wt still splits its own command line at ';', so none may pass
     argv = [wt, "-d", str(folder), claude, "--settings", _hooks_file()] + ([task.replace(";", ",")] if task.strip() else [])
-    subprocess.Popen(argv)
+    subprocess.Popen(argv, env=config.child_env())
     return f"started Claude Code in {folder.name}" + (" with your request" if task.strip() else "")
 
 

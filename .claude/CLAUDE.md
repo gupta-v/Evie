@@ -8,7 +8,7 @@ You talk, it acts: controls music (termusic), answers questions (weather, Wikipe
 Why it exists: the user's earlier attempts (Eva, EDITH, Senku) are hardcoded command chains or text-only. Evie combines a real voice pipeline, an instant path for fixed commands, an LLM brain for the rest, and a safety gate on anything that writes, sends or deletes.
 
 ## Status (2026-12-03): Hermes is the brain, voice loop and tools working
-Repo: github.com/gupta-v/Evie. Work happens on **`dev`** (PR #1 `dev` -> `main` is open; `main` holds only an empty README until it is merged). Local `master` is stale, ignore it. 221 tests pass.
+Repo: github.com/gupta-v/Evie. Work happens on **`dev`** (PR #1 `dev` -> `main` is open; `main` holds only an empty README until it is merged). Local `master` is stale, ignore it. 223 tests pass.
 
 Built and verified live:
 - **Text and voice REPL** (`uv run evie`, `uv run evie --voice`). Voice is hands-free: the mic stays open, no key press, no wake word yet.
@@ -36,7 +36,7 @@ Not built: wake word, gaming mode, Gmail/Calendar MCP (step 6), Pipecat loop (de
 uv sync                                   # close any running Evie first (Windows locks evie.exe)
 uv run python scripts/voice_setup.py      # downloads Kokoro + Whisper models into models/, checks keys, mic, tools
 uv run evie            # text      uv run evie --voice   # talk
-uv run pytest          # 221 tests, no network, no real windows or processes
+uv run pytest          # 223 tests, no network, no real windows or processes
 ```
 Scripts: `voice_setup.py`, `mic_check.py` (live level meter + verdict), `voices_demo.py`, `stt_compare.py` (compare speech engines on the user's voice). Settings are env vars read in `utils/config.py`, listed in `docs/handbook/settings.md`. Debug: `EVIE_DEBUG=1` prints each tool call and brain errors.
 
@@ -59,6 +59,8 @@ Tools know nothing about the agent or voice code. A new tool = a function with `
 - Tools: MCP for third-party (Gmail, Calendar, Drive, browser). Native functions for own tools. One `ToolRegistry`.
 - Fast router (local regex) before the LLM for music and volume. LLM only on no match.
 - Read-only by default. Writes, sends, deletes need approval. Email send always confirms.
+- **Rules and limits live in code, never only in a prompt or tool description** (the model can ignore or invent them). A description may explain a limit; code must enforce it and say so.
+- Programs Evie starts (Hermes gateway, Claude Code) get `config.child_env()`: never Evie's own `.env` values.
 - Never touch system folders: Windows, Program Files, ProgramData, AppData or a drive root (`files.is_system`), whatever the settings say. File tools only open documents, never programs or scripts.
 - Never pass LLM text into a shell string. Pass argv lists. Never use `--dangerously-skip-permissions`.
 - Secrets only in `.env` (gitignored). **Never read, print, `cat`, `od` or `grep -v` the `.env` file.** To check keys, list names only (`sed -E 's/=.*/=<set>/'`) or use `scripts/voice_setup.py`. Never in prompts, logs, docs, commits or push bodies.

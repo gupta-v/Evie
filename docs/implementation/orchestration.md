@@ -31,6 +31,9 @@ evie (uv run evie --voice)                          one Python process, one thre
 | Hermes cron/Telegram | phone | Telegram | no Evie tools there |
 | Evie | phone | ntfy (HTTP POST with `At`) | reminders; ntfy delivers later, PC may be off |
 
+## Environment
+- Evie loads its `.env` into its own environment. Programs it starts (Hermes gateway via `hermes gateway ensure`, Claude Code via `wt`) get `config.child_env()`: the environment without any key from Evie's `.env`. Before this, the gateway inherited `NTFY_TOPIC`, switched on Hermes' own ntfy platform, read Evie's reminders as messages from a stranger and answered with a pairing code (2026-12-15).
+
 ## Concurrency
 - The voice loop is sequential: listen, think, speak, then listen again. No barge-in.
 - While a reply streams, TTS makes sentences in parallel and plays them in order.
