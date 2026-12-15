@@ -61,7 +61,7 @@ def schedule(text: str, when: str) -> None:
         "Title": "Reminder", "Tags": "alarm_clock", "Priority": "high",
         "At": when, "Timezone": config.TIMEZONE, "X-Sequence-ID": sid})
     if r.status_code == 400:
-        raise ReminderError("I can't set that time. Reminders work from a minute to 3 days ahead, like 6pm or tomorrow 9am.")
+        raise ReminderError("I can't set that time. Reminders work from 20 seconds to 3 days ahead, like 6pm or tomorrow 9am.")
     if r.status_code != 200:
         raise ReminderError(f"The reminder service failed ({r.status_code}).")
     _save(_load() + [{"id": sid, "text": text, "when": when, "set": time.time()}])

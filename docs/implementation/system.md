@@ -62,7 +62,7 @@ Files: `tools/system/*.py`, `services/system/*.py`, `claude_hook.py`.
    - `X-Sequence-ID: evie-<random>`, an id Evie chooses so it can cancel later;
    - title "Reminder", tag alarm clock, priority high;
    - a Bearer token if `NTFY_TOKEN` is set.
-3. **Limits checked:** `when` must be ASCII (HTTP headers). ntfy.sh takes 10 s to 3 days ahead; a 400 is spoken as "I can't set that time".
+3. **Limits checked:** `when` must be ASCII (HTTP headers). ntfy.sh takes 10 s to 3 days ahead; the tool tells the model 20 s minimum (user's choice, 2026-12-15). A 400 is spoken as "I can't set that time".
 4. **Listing:** each reminder is recorded in `~/.evie/reminders.json`; `list_reminders` numbers them. Entries drop 3 days after being set.
 5. **Cancelling** (`cancel_reminder(n)`, a write): `DELETE /<topic>/<sequence id>`; a 404 (already delivered) is fine.
 6. **Send only:** Evie never reads or subscribes to the topic, so nothing posted there reaches Evie. The topic never appears in errors (on ntfy.sh it works like a password).

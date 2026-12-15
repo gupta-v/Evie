@@ -11,11 +11,11 @@ from evie.services.system import reminders
 def remind_me(text: Annotated[str, Field(min_length=1, max_length=1000)],
               when: Annotated[str, Field(min_length=2, max_length=60)]) -> str:
     """Set a reminder that pops up on the user's phone at a later time, even if this PC is off then.
-    Only for later: to send something now use send_to_my_phone. Works from a minute to 3 days ahead. It waits for the user's yes, so then ask "Set it?".
+    Only for later: to send something now use send_to_my_phone. Works from 20 seconds to 3 days ahead. It waits for the user's yes, so then ask "Set it?".
 
     Args:
         text: What to remind them of, as it should appear on the phone.
-        when: In English: a duration like "20m" or "2h", a time like "6pm", or a day and time like "tomorrow, 9am" or "Friday, 7:30am".
+        when: In English: a duration like "30s", "20m" or "2h", a time like "6pm", or a day and time like "tomorrow, 9am" or "Friday, 7:30am".
     """
     try:
         reminders.schedule(text, when)
