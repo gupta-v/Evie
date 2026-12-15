@@ -82,6 +82,20 @@ def mic_device(setting, devices=None):
     raise SttError(f"No microphone matching '{setting}'.")
 
 
+def mic_choices(setting, devices=None) -> list:
+    """Inputs to try, in order, for EVIE_MIC: every input whose name contains it (the same mic is listed once per
+    audio API, and some entries do not open, like the 8 kHz Bluetooth hands-free one), then the default (None)."""
+    if setting is None:
+        return [None]
+    if isinstance(setting, int):
+        return [setting, None]
+    import sounddevice as sd
+
+    found = [i for i, d in enumerate(devices if devices is not None else sd.query_devices())
+             if d["max_input_channels"] > 0 and setting.lower() in d["name"].lower()]
+    return found + [None]
+
+
 class _Mic:
     """One input stream kept open for the whole session. Reopening it at every "listening" made the mic
     click, restarted Bluetooth headsets, and forgot the room's noise level, so speech in the first
@@ -91,7 +105,7 @@ class _Mic:
     def __init__(self):
         from collections import deque
 
-        self.stream, self.queue, self.noise = None, None, deque(maxlen=100)
+        self.stream, self.queue, self.noise, self.warned = None, None, deque(maxlen=100), False
 
     def _open(self) -> None:
         import queue
@@ -99,9 +113,20 @@ class _Mic:
         import sounddevice as sd
 
         q: queue.Queue = queue.Queue()
-        self.stream = sd.InputStream(samplerate=RATE, channels=1, dtype="int16", blocksize=_BLOCK, device=mic_device(config.MIC),
-                                     callback=lambda data, frames, time_info, status: q.put(data.copy()))
-        self.stream.start()
+        for device in mic_choices(config.MIC):
+            try:
+                self.stream = sd.InputStream(samplerate=RATE, channels=1, dtype="int16", blocksize=_BLOCK, device=device,
+                                             callback=lambda data, frames, time_info, status: q.put(data.copy()))
+                self.stream.start()
+                break
+            except Exception:  # PortAudioError, or a device that vanished: try the next one
+                self.close()
+        else:
+            time.sleep(2)  # the loop retries: wait for a mic to be plugged in rather than spin
+            raise SttError("I can't open any microphone. Is one connected?")
+        if device is None and config.MIC is not None and not self.warned:
+            print(f"[voice] the '{config.MIC}' mic did not open (not connected?); using the default mic.", flush=True)
+            self.warned = True
         self.queue = q
 
     def close(self) -> None:

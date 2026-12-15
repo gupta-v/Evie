@@ -7,13 +7,14 @@ Files: `services/voice/stt.py` (listening, speech-to-text), `services/voice/tts.
 **Idea.** Hands-free, no key, no wake word yet. A speech model (VAD) was not needed for one user in one room: a loudness gate that learns the room is enough and costs nothing. The hard part is the user's mics: the PC mic hisses at level 100-400 all the time, and the Bluetooth headset opens loud and settles over a second.
 
 **How it works.**
-1. One mic stream stays open for the whole session (`_Mic`). Reopening it at every turn made the mic click, restarted the headset and forgot the room. Blocks of 30 ms (480 samples at 16 kHz) go from the audio callback into a queue; audio queued while Evie was thinking or speaking is thrown away before listening.
-2. Each block's loudness is its RMS. The gate averages the last 5 blocks (0.15 s), so one click or spike does not count.
-3. **Threshold** = 2.5 x the median loudness of the room, never below 250 (or a fixed `EVIE_THRESHOLD`). "The room" is the last 100 non-speech blocks (~3 s), shared across turns. A median, not the quietest moment: on the noisy PC mic the quietest moment was far below the usual hiss, so hiss counted as speech.
-4. The first 10 blocks (0.3 s) only teach the room. After that, a block above the threshold is speech; below it, it is added to the room.
-5. **Start:** the first loud block. The 12 blocks before it (0.4 s pre-roll) are kept, so a soft "hey" is not cut. `on_speech` fires here (music pauses).
-6. **End:** 0.7 s of quiet after speech (`quiet_seconds`), or 20 s total.
-7. **Rejects:**
+1. **Which mic:** every input whose name contains `EVIE_MIC` is tried in order (the same mic is listed once per audio API, and some entries do not open, like the 8 kHz Bluetooth hands-free one), then the default mic, with a one-time notice. No mic at all: a spoken-style error, 2 s pause, retry; never a crash (2026-12-15: a disconnected headset crashed Evie with "Invalid device").
+2. One mic stream stays open for the whole session (`_Mic`). Reopening it at every turn made the mic click, restarted the headset and forgot the room. Blocks of 30 ms (480 samples at 16 kHz) go from the audio callback into a queue; audio queued while Evie was thinking or speaking is thrown away before listening.
+3. Each block's loudness is its RMS. The gate averages the last 5 blocks (0.15 s), so one click or spike does not count.
+4. **Threshold** = 2.5 x the median loudness of the room, never below 250 (or a fixed `EVIE_THRESHOLD`). "The room" is the last 100 non-speech blocks (~3 s), shared across turns. A median, not the quietest moment: on the noisy PC mic the quietest moment was far below the usual hiss, so hiss counted as speech.
+5. The first 10 blocks (0.3 s) only teach the room. After that, a block above the threshold is speech; below it, it is added to the room.
+6. **Start:** the first loud block. The 12 blocks before it (0.4 s pre-roll) are kept, so a soft "hey" is not cut. `on_speech` fires here (music pauses).
+7. **End:** 0.7 s of quiet after speech (`quiet_seconds`), or 20 s total.
+8. **Rejects:**
    - fewer than 8 loud blocks (~0.25 s): a click or cough; the gate resets and keeps waiting;
    - 5 s of speech whose loudness barely changes (std < 0.2 x mean): a fan, hum or music bed, not a person;
    - 5 s of level <= 1: a muted or mis-switched mic, raised as an error and the stream reopened;

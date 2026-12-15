@@ -201,3 +201,12 @@ def test_evie_spellings(monkeypatch):
     monkeypatch.setattr(stt, "_snap_names", lambda t: t)
     assert stt.transcribe(bytes(2), post=lambda *a, **k: R(200, "How are you, Eevee?")) == "How are you, Evie?"
     assert stt.transcribe(bytes(2), post=lambda *a, **k: R(200, "leave it")) == "leave it"
+
+
+def test_mic_choices():
+    """Every input named like EVIE_MIC is tried in order, then the default mic (None)."""
+    devs = [{"name": "Headset (WDM 8 kHz)", "max_input_channels": 1}, {"name": "Speakers", "max_input_channels": 0},
+            {"name": "Headset (WASAPI)", "max_input_channels": 1}]
+    assert stt.mic_choices("headset", devs) == [0, 2, None]
+    assert stt.mic_choices("nothing", devs) == [None]
+    assert stt.mic_choices(None, devs) == [None] and stt.mic_choices(5, devs) == [5, None]
