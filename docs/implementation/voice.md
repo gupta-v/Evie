@@ -33,10 +33,10 @@ Files: `services/voice/stt.py` (listening, speech-to-text), `services/voice/tts.
 4. **Prompt** (both): example commands ("Hey Evie. What's the weather in Kolhapur? Play Anuv Jain. ...") plus up to 400 characters of the library's top 25 artists and song titles, so Whisper spells names the way the files do.
 5. **After:**
    - phantom phrases Whisper invents from near-silence ("thank you", "thanks for watching", "bye", "okay", ...) become '';
-   - "Eevee", "Evee", "Eevie", "Evey" become "Evie";
+   - "Eevee", "Evee", "Eevie", "Evey", "Ege" become "Evie";
    - near-miss library names are snapped to the library's spelling (`library.correct`, see [music.md](music.md)).
 
-**Limits.** Turbo sometimes invents a single word from a near-silent clip ("Ege") and once heard "Play" as "Le" (todo). Names not in the library are still guesses.
+**Limits.** Turbo once heard "Play" as "Le" (todo). Short single words can come out as odd words ("Phrat."); they are real speech, so they are not filtered. Names not in the library are still guesses.
 
 ## Speaking (`tts.py`: `Speaker`)
 

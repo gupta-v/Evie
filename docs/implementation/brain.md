@@ -1,6 +1,6 @@
 # Brain (providers)
 
-Files: `providers/hermes.py`, `providers/gemini.py`, `providers/anthropic.py`, `core/prompts.py`. Chosen by `EVIE_PROVIDER`.
+Files: `src/providers/hermes.py`, `src/providers/gemini.py`, `src/providers/anthropic.py`, `src/prompts.py`. Chosen by `EVIE_PROVIDER`.
 
 **Idea.** Evie owns voice, the fast router and its tools; the brain is swappable behind one `stream(text)` interface. Hermes is the default because it brings sessions, memory, the phone bot and cron for free (decision 25); Gemini stays as a free fallback.
 

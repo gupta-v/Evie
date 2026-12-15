@@ -1,6 +1,6 @@
 # One turn
 
-Files: `core/main.py`, `core/agent.py`, `core/router.py`, `core/registry.py`, `core/pending.py`.
+Files: `core/main.py`, `core/agent.py`, `core/router.py`, `src/registry.py`, `core/pending.py`.
 
 **Idea.** Fixed commands ("next", "volume 40") must feel instant and work offline, so a regex router answers them before any model. Everything else goes to the brain, which streams so speech starts early. Anything that writes, sends or deletes waits for a spoken yes, and code (not the model) decides whether it ran.
 
@@ -17,6 +17,7 @@ mic -> gate -> STT -> "You: ..."            (voice mode; text mode reads a line)
 - `uv run evie` reads typed lines; `--voice` uses `listen()` (see [voice.md](voice.md)).
 - Stage timers print `[speech-to-text]` and `[brain]` times.
 - If the first reply text takes over 2.5 s, Evie says "One moment." (`FILLER`).
+- **Kill switch** (`core/killswitch.py`): a Windows global hotkey, Ctrl+Alt+Shift+K, registered on its own thread (`RegisterHotKey` + message loop). It calls `os._exit(1)`: speech, the turn and any pending write end with the process. If another app holds the key, Evie says so at start and only Ctrl+C works.
 - Voice mode wraps each turn in `Duck` so termusic pauses while the user talks and Evie answers.
 
 ## Fast router (`core/router.py`)

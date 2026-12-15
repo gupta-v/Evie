@@ -1,7 +1,7 @@
 # Troubleshooting
 
 ## Evie never reacts when I talk
-Voice mode waits for sound above a threshold. Run `uv run python scripts/mic_check.py` and speak: your voice should rise well past the "speech above" number.
+Voice mode waits for sound above a threshold. Run `uv run python services/brain/scripts/mic_check.py` and speak: your voice should rise well past the "speech above" number.
 - If it never does: wrong or very quiet microphone. Try another with `EVIE_MIC`.
 - If the threshold is too high for your mic, set a fixed lower one: `EVIE_THRESHOLD` (for example `400`).
 - Bluetooth headsets switch to a low-quality call mode when the mic opens and take about a second to settle. Evie allows for that, but the built-in PC mic is more reliable.
@@ -16,7 +16,7 @@ Speech-to-text models invent words from near-silence. Speak after the "[listenin
 Add `GROQ_API_KEY` (or `_KEY1`/`_KEY2`) to `.env`. A rate-limited key is skipped for 5 minutes while the others are tried.
 
 ## No sound, or an error from the voice
-- Run `uv run python scripts/voice_setup.py`: it downloads missing Kokoro files.
+- Run `uv run python services/brain/scripts/voice_setup.py`: it downloads missing Kokoro files.
 - With `EVIE_TTS=kokoro,edge`, a failing local voice falls back to the online one, which needs internet.
 
 ## "I couldn't reach the web search"
@@ -35,4 +35,4 @@ Evie opens apps by their Start menu name; "Windows Terminal" is listed as just "
 The Gemini free tier allows only about 5 requests a minute per model, and a question that uses a tool costs 2. Evie moves to the next model in `EVIE_MODEL` when one is limited, and says "My brain is busy" if all are. Waiting a minute clears it. A paid Gemini key removes the limit. `EVIE_DEBUG=1` prints the error.
 
 ## Evie misunderstands names or Hindi words
-Compare the options on your own voice: `uv run python scripts/stt_compare.py`. Say a sentence; it prints what each speech engine heard (on-device Whisper, Groq cloud Whisper, Google) and how long each took. Then set `EVIE_STT` and `EVIE_STT_MODEL` to the one that fits (see [settings.md](settings.md)). Names that are in your music library are corrected automatically to the library's spelling ("Anubjain" becomes "Anuv Jain"); names that are not in the library cannot be.
+Compare the options on your own voice: `uv run python services/brain/scripts/stt_compare.py`. Say a sentence; it prints what each speech engine heard (on-device Whisper, Groq cloud Whisper, Google) and how long each took. Then set `EVIE_STT` and `EVIE_STT_MODEL` to the one that fits (see [settings.md](settings.md)). Names that are in your music library are corrected automatically to the library's spelling ("Anubjain" becomes "Anuv Jain"); names that are not in the library cannot be.

@@ -29,7 +29,7 @@ Copy `.env.example` to `.env` and fill it in. `.env` is ignored by git and must 
 
 ## 4. Voice files and a health check
 ```
-uv run python scripts/voice_setup.py
+uv run python services/brain/scripts/voice_setup.py
 ```
 This downloads the Kokoro voice model into `models/kokoro/` (git ignores it), then checks your keys (names only, it never prints values), microphone, termusic, Windows Terminal and the clipboard tool. Run it again any time: it skips what is already there. Anything marked `MISSING` tells you what to fix.
 
@@ -46,9 +46,9 @@ Try "what time is it", then "play <a song you have>".
 
 ## 6. Check your microphone (voice mode)
 ```
-uv run python scripts/mic_check.py
+uv run python services/brain/scripts/mic_check.py
 ```
-Speak while it runs: the bar should jump well past the "speech above" number. If it does not, pick another microphone with `EVIE_MIC` (see [settings.md](settings.md)). Hear the voices with `uv run python scripts/voices_demo.py` and choose one with `EVIE_KOKORO_VOICE`.
+Speak while it runs: the bar should jump well past the "speech above" number. If it does not, pick another microphone with `EVIE_MIC` (see [settings.md](settings.md)). Hear the voices with `uv run python services/brain/scripts/voices_demo.py` and choose one with `EVIE_KOKORO_VOICE`.
 
 ## Not covered by the script
 It does not install uv, Python, git or termusic. It only reports what is missing.

@@ -24,7 +24,7 @@ git clone https://github.com/gupta-v/Evie.git && cd Evie
 git checkout dev
 uv sync
 copy .env.example .env        # then add your keys (never commit .env)
-uv run python scripts/voice_setup.py    # downloads voice models, checks keys, mic, tools
+uv run python services/brain/scripts/voice_setup.py    # downloads voice models, checks keys, mic, tools
 uv run evie --voice           # or: uv run evie   (text mode)
 ```
 You need [uv](https://docs.astral.sh/uv/), a Gemini key (free), and optionally Groq and Tavily keys. Full guide: [docs/handbook/setup.md](docs/handbook/setup.md).
@@ -42,7 +42,7 @@ You need [uv](https://docs.astral.sh/uv/), a Gemini key (free), and optionally G
 ```
 uv run pytest        # no network, never opens real windows or processes
 ```
-Layout: `src/evie/core` (agent, router, registry, prompts), `providers`, `tools` (what the AI can call), `services` (the real work), `utils`. Scripts in `scripts/`.
+Layout: `services/brain/evie/core` (agent, router, registry, prompts), `providers`, `tools` (what the AI can call), `services` (the real work), `utils`. Scripts in `services/brain/scripts/`.
 
 ## Notes
 - Windows only for now. Your audio stays on the PC for speech recognition and voice by default; cloud fallbacks (Groq, Edge) send audio or text out.

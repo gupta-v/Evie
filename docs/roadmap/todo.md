@@ -4,14 +4,16 @@ Open work as checklists. Details and done criteria: [plan.md](plan.md). Tick her
 
 ## Next (suggested order)
 - [x] Check STT accuracy on the user's voice (2026-12-14: Groq turbo stays first; "Eevee" -> Evie fixed)
-- [ ] STT: single invented words on near-silent clips ("Ege", "Phrat."); find out what was said, then filter (e.g. Groq `no_speech_prob`)
+- [x] STT: "Ege" and "Phrat." were real speech, not noise ("Ege" = "Evie", now snapped to Evie); no filter, it would drop real words (2026-12-15)
 - [ ] STT: "Play Anuv Jain" heard as "Le Anuv Jain" once (check whether the brain still plays it)
 - [x] Reminders by voice reach the phone (2026-12-14: ntfy scheduled delivery, works with the PC off; decision 31)
 - [x] Reminders: live test (2026-12-14: "1m" arrived on time, set in 0.81 s, cancel accepted)
-- [ ] Reminders: live test of clock times ("6pm", "tomorrow, 9am") and by voice through Hermes
+- [x] Reminders by voice through Hermes (2026-12-15: "in 30 seconds", approval by "set it", delivered)
+- [ ] Reminders: live test of a clock time ("6pm", "tomorrow, 9am")
 - [ ] Reminders over 3 days ahead: Calendar event as the backup, plus a local queue Evie checks at start that moves it to ntfy once inside 3 days and deletes the Calendar event (needs Calendar, step 6)
 - [x] Cap conversation history; record routed turns in history (2026-12-14)
-- [ ] Wake word or hotkey, plus a mute switch
+- [ ] Wake word "Hey Evie" in a Rust ear (decisions 9, 13): stock "hey jarvis" first, then a custom model; plus a mute switch
+- [x] Kill switch: Ctrl+Alt+Shift+K force-quits Evie mid-work (2026-12-15, `core/killswitch.py`; live press not yet tried). The Rust ear must exit when Evie does.
 - [ ] Gaming mode (1b.5): no window-opening tools, short replies
 - [ ] Gmail and Calendar read-only via MCP: "any unread mail?" works (step 6)
 

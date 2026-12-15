@@ -1,6 +1,6 @@
 # Music (termusic)
 
-Files: `services/music/termusic.py` (player client), `library.py` (songs by name), `tui_input.py` + `console_input.py` (online search), `watcher.py` (downloads), `duck.py` (pause while talking); tools in `tools/music/`.
+Files: `services/music/termusic.py` (player client), `library.py` (songs by name), `tui_input.py` + `console_input.py` (online search), `watcher.py` (downloads), `duck.py` (pause while talking); tools in `src/tools/music/`.
 
 **Idea.** termusic already plays, queues, and searches and downloads from YouTube. Evie drives it rather than rebuilding any of that: the gRPC API for playback, and termusic's own search screen for downloads, typed into in the background so it is safe during a game.
 
@@ -19,7 +19,7 @@ Files: `services/music/termusic.py` (player client), `library.py` (songs by name
 - **Add:** a path or http(s) URL. termusic silently ignores tracks it cannot use, so Evie checks the queue grew and says so if not.
 - **Stop player:** asks the server to quit, then force-kills `termusic*` (`taskkill`, argv list).
 
-## Songs by name (`library.py`, `tools/music/songs.py`)
+## Songs by name (`library.py`, `src/tools/music/songs.py`)
 
 **Idea.** Files are named "Title - Artist.ext", so the file name is the index. No tags, no database.
 
@@ -41,7 +41,7 @@ Files: `services/music/termusic.py` (player client), `library.py` (songs by name
 5. `pick(n)`: arrow down or up from the highlighted row to row n, Enter. termusic downloads it.
 6. `watcher` snapshots the music folder before the pick, then every 2 s looks for a new audio file whose size has stopped changing (checked twice, because the converter replaces files). It queues and plays it. Gives up after 5 minutes; a new watch cancels the old one.
 
-**Limits.** The screen parser is pinned only by `tests/fixtures/termusic_search_screen.txt`; a termusic redesign breaks it. Works only with the library pane focused. "Downloaded, now playing" is printed, not spoken. Not exposed to Hermes (its state lives in Evie's process).
+**Limits.** The screen parser is pinned only by `services/brain/tests/fixtures/termusic_search_screen.txt`; a termusic redesign breaks it. Works only with the library pane focused. "Downloaded, now playing" is printed, not spoken. Not exposed to Hermes (its state lives in Evie's process).
 
 ## Pausing while the user talks (`duck.py`)
 

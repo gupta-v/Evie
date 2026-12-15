@@ -1,6 +1,6 @@
 # Tools
 
-Files: `core/registry.py`, `tools/<domain>/*.py` (thin wrappers), `services/<domain>/*.py` (the real work), `mcp_server.py`.
+Files: `src/registry.py`, `src/tools/<domain>/*.py` (thin wrappers), `services/<domain>/*.py` (the real work), `mcp_server.py`.
 
 **Idea.** One registry for every tool, so the router, the approval gate, Gemini, Anthropic and the MCP server for Hermes all read the same list. A tool is a plain function; risk and speed are flags on it, so adding a tool never touches the brain. Tools return short spoken-style text, and errors come back as text too, so the model can say what went wrong.
 
@@ -21,7 +21,7 @@ def music_set_volume(level: Annotated[int, Field(ge=0, le=100)]) -> str:
 - Evie adds `risk` (`"read"` default, or `"write"`) and `fast` (router may call it). Stored in `Meta` and `tool.metadata`.
 - `registry.call(name, args)`: unknown tool, invalid arguments and exceptions come back as `"error: ..."` strings to the model, never a crash. A write without `approved=True` returns `NEEDS_APPROVAL` (see [turn.md](turn.md)).
 - `EVIE_DEBUG=1` prints every call and result.
-- To add a tool: put it in the right `tools/<domain>/` file and import that file in the folder's `__init__.py`. For Hermes, also add its name to `EXPOSED` in `mcp_server.py` and run `hermes gateway restart`.
+- To add a tool: put it in the right `src/tools/<domain>/` file and import that file in the folder's `__init__.py`. For Hermes, also add its name to `EXPOSED` in `mcp_server.py` and run `hermes gateway restart`.
 
 ## Tool list
 | Domain | Tool | Risk | Fast | Notes |

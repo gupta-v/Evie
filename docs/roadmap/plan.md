@@ -2,7 +2,7 @@
 
 Detailed, step by step. High-level view and phases: [roadmap.md](roadmap.md). Tick boxes as work lands. Update the status log at the bottom.
 
-Conventions: package `src/evie`, run `uv run evie`, test `uv run pytest`. A new tool is a file in `tools/` plus an import in `tools/__init__.py`. Services (clients, background jobs) live in `services/`. Tools never import the agent or voice code.
+Conventions: package `evie` in `services/brain/evie` (decision 32), run `uv run evie`, test `uv run pytest`. A new tool is a file in `src/tools/` plus an import in `src/tools/__init__.py`. Services (clients, background jobs) live in `services/`. Tools never import the agent or voice code.
 
 ---
 
@@ -12,16 +12,16 @@ Conventions: package `src/evie`, run `uv run evie`, test `uv run pytest`. A new 
 - [ ] Still open: PyAudio / local audio on this PC, live latency, Fish free-tier limits. (Hermes: yes, decision 25.)
 
 ## Step 1: Text brain (done)
-- [x] `utils/config.py`, `core/registry.py`, `core/agent.py`, `core/main.py`, `providers/{gemini,anthropic}.py`, `tools/info/basic.py`. (Files were later regrouped into domain folders; see CLAUDE.md for the layout.)
+- [x] `utils/config.py`, `src/registry.py`, `core/agent.py`, `core/main.py`, `src/providers/{gemini,anthropic}.py`, `src/tools/info/basic.py`. (Files were later regrouped into domain folders; see CLAUDE.md for the layout.)
 - [x] Verified live: Gemini `gemini-3.5-flash-lite`, "what time is it" calls `get_time`.
 - [ ] Add a test that fakes the provider and checks the tool loop (no network).
 
 ## Step 1b: Foundation (before tools multiply)
 | # | Task | Files | Done when |
 |---|---|---|---|
-| 1b.1 | [x] Tool metadata: `risk` (read or write), `fast` (fast-path eligible) on `@tool`; `registry.meta(name)` | `core/registry.py` | Test reads metadata |
-| 1b.2 | [x] Policy hook: write-risk tools return "needs approval" unless approved | `core/registry.py` | Test: write tool blocked |
-| 1b.3 | Lazy tool loading: tool modules import on first use, not at startup | `tools/__init__.py` | Startup does not import heavy deps |
+| 1b.1 | [x] Tool metadata: `risk` (read or write), `fast` (fast-path eligible) on `@tool`; `registry.meta(name)` | `src/registry.py` | Test reads metadata |
+| 1b.2 | [x] Policy hook: write-risk tools return "needs approval" unless approved | `src/registry.py` | Test: write tool blocked |
+| 1b.3 | Lazy tool loading: tool modules import on first use, not at startup | `src/tools/__init__.py` | Startup does not import heavy deps |
 | 1b.4 | SQLite state store (sessions, reminders, tasks) | `services/store.py` | Roundtrip test |
 | 1b.5 | Modes in config (`normal`, `gaming`) read by agent and tools | `config.py` | Gaming mode shortens replies |
 
@@ -30,14 +30,14 @@ Prereqs: `termusic`, `termusic-server`, `yt-dlp`, `ffmpeg` on PATH (scoop). Serv
 
 | # | Task | Files | Done when |
 |---|---|---|---|
-| 2.1 | [x] Copy `player.proto`, generate stubs with a protoc matching protobuf 6.x | `proto/player.proto`, `src/evie/services/termusic_pb/` | `import` of generated modules works |
+| 2.1 | [x] Copy `player.proto`, generate stubs with a protoc matching protobuf 6.x | `proto/player.proto`, `services/brain/evie/services/termusic_pb/` | `import` of generated modules works |
 | 2.2 | [x] gRPC client: connect, helpful error if server down, optional auto-start | `services/termusic.py` | `get_progress()` returns volume and status against a live server |
-| 2.3 | [x] Music tools: play, pause (read status first), next, previous, volume up/down N times, now playing, queue list, clear, shuffle | `tools/music.py` | Typing each command makes termusic react |
+| 2.3 | [x] Music tools: play, pause (read status first), next, previous, volume up/down N times, now playing, queue list, clear, shuffle | `src/tools/music.py` | Typing each command makes termusic react |
 | 2.4 | [x] Name to track: local library search, else `yt-dlp ytsearch1:`, then `AddToPlaylist` | `services/music_search.py` | "add Blinding Lights" lands in the queue |
-| 2.5 | Tests with a fake gRPC server | `tests/test_music.py` | `uv run pytest` green |
+| 2.5 | Tests with a fake gRPC server | `services/brain/tests/test_music.py` | `uv run pytest` green |
 
 Regenerate stubs (protobuf must stay 6.x to match Pipecat's pin, so use grpcio-tools 1.74-1.78, not latest):
-`uv run --no-project --with "grpcio-tools==1.74.0" python -m grpc_tools.protoc -Iproto --python_out=src/evie/services/termusic_pb --grpc_python_out=src/evie/services/termusic_pb proto/player.proto`, then change `import player_pb2` in `player_pb2_grpc.py` to `from evie.services.music.termusic_pb import player_pb2`.
+`uv run --no-project --with "grpcio-tools==1.74.0" python -m grpc_tools.protoc -Iproto --python_out=services/brain/evie/services/termusic_pb --grpc_python_out=services/brain/evie/services/termusic_pb proto/player.proto`, then change `import player_pb2` in `player_pb2_grpc.py` to `from evie.services.music.termusic_pb import player_pb2`.
 
 Needs from user: music folder path, auto-start preference.
 Unknown: whether termusic plays a YouTube URL from the queue. Test early in 2.4.
@@ -49,12 +49,12 @@ Rules: volume step is 5 (server `VOLUME_STEP`). No absolute volume: read `GetPro
 | 3.1 | [x] Normalize text, regex map for pause, play, next, previous, volume up/down, set volume, shuffle. (Missing: "volume up N", mute) | `core/router.py` |
 | 3.2 | [x] Router runs before the LLM. Match runs the tool and returns the tool's own text. No match goes to the agent | `core/agent.py` |
 | 3.3 | [x] (2026-12-14) Record routed turns in history so follow-ups keep context | `core/agent.py` |
-| 3.4 | [x] Tests: phrases to actions, near-misses fall through | `tests/test_router.py` |
+| 3.4 | [x] Tests: phrases to actions, near-misses fall through | `services/brain/tests/test_router.py` |
 
 Done when: "next" returns in under 100 ms with no LLM call.
 
 ## Step 4: Voice (Python gateway, then Rust ear)
-**Status 2026-11-16:** the Python side is built as one in-process loop, no WebSocket and no Pipecat yet: `services/voice/stt.py` (always-open mic via sounddevice callback, `Gate` loudness detector with rolling-median threshold, 0.4 s pre-roll, blip/steady-noise filters, on-device faster-whisper `base` with Groq backup, library names as Whisper prompt), `services/voice/tts.py` (Kokoro int8 local, Edge fallback, `Speaker` streams sentence by sentence), `core/main.py` (loop and stage timers), `providers/gemini.py` (streaming, model fallback chain). Open: 4.4 duck music, 4.5-4.6 Rust ear and wake word, 4.7 gaming mode, protocol doc (only needed if the Rust ear is built), STT accuracy decision from `scripts/stt_compare.py`.
+**Status 2026-11-16:** the Python side is built as one in-process loop, no WebSocket and no Pipecat yet: `services/voice/stt.py` (always-open mic via sounddevice callback, `Gate` loudness detector with rolling-median threshold, 0.4 s pre-roll, blip/steady-noise filters, on-device faster-whisper `base` with Groq backup, library names as Whisper prompt), `services/voice/tts.py` (Kokoro int8 local, Edge fallback, `Speaker` streams sentence by sentence), `core/main.py` (loop and stage timers), `src/providers/gemini.py` (streaming, model fallback chain). Open: 4.4 duck music, 4.5-4.6 Rust ear and wake word, 4.7 gaming mode, protocol doc (only needed if the Rust ear is built), STT accuracy decision from `services/brain/scripts/stt_compare.py`.
 
 Design: a small always-on Rust "ear" detects the wake word and records the utterance, then sends audio to the Python brain over a local WebSocket (127.0.0.1). Python does STT, router, agent, TTS and plays the reply. See decisions 8 and 13.
 
@@ -66,7 +66,7 @@ Design: a small always-on Rust "ear" detects the wake word and records the utter
 |---|---|---|
 | 4.1 | Write the protocol doc | `docs/architecture/protocol.md` |
 | 4.2 | Python voice gateway: WebSocket server, Groq Whisper STT (`GROQ_API_KEY`), router then agent, TTS (custom Edge service, Piper fallback), plays reply | `voice/gateway.py`, `voice/stt.py`, `voice/tts.py` |
-| 4.3 | Test client: push-to-talk script that speaks the same protocol (proves the brain by voice with no Rust) | `scripts/ptt_client.py` |
+| 4.3 | Test client: push-to-talk script that speaks the same protocol (proves the brain by voice with no Rust) | `services/brain/scripts/ptt_client.py` |
 | 4.4 | [x] (pause, 2026-12-03: `services/music/duck.py`) Duck or pause termusic while listening and speaking | `services/termusic.py` |
 | 4.5 | Rust ear: cpal mic, openWakeWord via `ort`, Silero VAD, record utterance, WebSocket client | `ear/` (Rust crate) |
 | 4.6 | Tray icon, autostart at login, single instance; ear launches the Python brain on demand and stops it when idle (optional) | `ear/` |
@@ -81,13 +81,13 @@ Licensing: write our own Rust against the openWakeWord spec (Apache-2.0 code). b
 ## Step H: Hermes as brain (next)
 | # | Task | Files | Done when |
 |---|---|---|---|
-| H.1 | [x] Spike (one free model only): enable the API server (`API_SERVER_ENABLED`, `API_SERVER_KEY`), measure time to first text with 2-3 models | `scripts/hermes_spike.py` | Numbers recorded next to Gemini (~0.8 s first text) |
+| H.1 | [x] Spike (one free model only): enable the API server (`API_SERVER_ENABLED`, `API_SERVER_KEY`), measure time to first text with 2-3 models | `services/brain/scripts/hermes_spike.py` | Numbers recorded next to Gemini (~0.8 s first text) |
 | H.2 | [x] Limit the toolsets for `api_server`, `cron`, `telegram`; checked with `GET /v1/toolsets` and `hermes tools list` | Hermes config | No terminal or file tools listed |
 | H.3 | [ ] Spike (text streams: `message.delta`; approvals untested): does `/v1/runs` stream text and `approval.request` events? | script | A write is approved and denied from a script |
-| H.4 | [x] Provider: stream replies, keep one Hermes session id | `providers/hermes.py`, `core/agent.py`, `utils/config.py` | `EVIE_PROVIDER=hermes` answers by voice |
+| H.4 | [x] Provider: stream replies, keep one Hermes session id | `src/providers/hermes.py`, `core/agent.py`, `utils/config.py` | `EVIE_PROVIDER=hermes` answers by voice |
 | H.5 | [ ] (read-only `get_time`, `get_weather` work over stdio; music and apps open) MCP server over the registry (local HTTP, token, `readOnlyHint` from `risk`) | `services/mcp_server.py`, `pyproject.toml` | Hermes runs `music_play_song`; a write asks first |
 | H.6 | [x] (done through `core/pending.py`, not the Runs API) Spoken approval wired to the Runs approval endpoint | `core/agent.py` | "yes" runs it, "no" blocks it, silence does not run it |
-| H.8 | [x] Startup check: refuse Hermes if `/v1/toolsets` has a toolset outside the allowlist (decision 30) | `providers/hermes.py` | Test: `terminal` enabled means Evie will not use it |
+| H.8 | [x] Startup check: refuse Hermes if `/v1/toolsets` has a toolset outside the allowlist (decision 30) | `src/providers/hermes.py` | Test: `terminal` enabled means Evie will not use it |
 | H.9 | [ ] Set `approvals.mode` to `manual` (now `smart`) | Hermes config | Write asks every time |
 | H.10 | [ ] Spike: Hermes in Docker | | Voice turn, MCP tool and cron work from a container |
 | H.7 | [ ] Handbook: Hermes setup and new settings | `docs/handbook/` | A new user can follow it |
@@ -108,7 +108,7 @@ Replaces the TaskManager and `notify()` plan for scheduled and phone work (decis
 |---|---|---|
 | 5.1 | [x] (2026-11-30: Telegram paired, round trip works; 2026-12-03: Evie starts the gateway itself, no login item) `hermes gateway` running; connect the phone platform | A test message arrives |
 | 5.2 | [x] (2026-12-14, ntfy scheduled delivery, not cron: decision 31; live: arrived on time) Reminder by voice ("remind me at 6") | It reaches the phone |
-| 5.3 | [x] (2026-12-03, `tools/system/coding.py`) `run_claude_code(task, folder)`: write risk, argv only, no `--dangerously-skip-permissions` (decision 29) | A task starts after a "yes" |
+| 5.3 | [x] (2026-12-03, `src/tools/system/coding.py`) `run_claude_code(task, folder)`: write risk, argv only, no `--dangerously-skip-permissions` (decision 29) | A task starts after a "yes" |
 
 ## Old step 5 (superseded, kept for reference)
 | # | Task | Files |
@@ -116,7 +116,7 @@ Replaces the TaskManager and `notify()` plan for scheduled and phone work (decis
 | 5.1 | TaskManager: record, JSON state, detached worker, cancel, list | `services/tasks.py` |
 | 5.2 | Heavy worker via Claude Agent SDK behind a policy gate (needs terms check on Pro login, or API credits) | `services/workers.py` |
 | 5.3 | `notify()`: Windows toast, ntfy phone push (long random topic) | `services/notify.py` |
-| 5.4 | Tools: spawn, list, cancel task | `tools/tasks.py` |
+| 5.4 | Tools: spawn, list, cancel task | `src/tools/tasks.py` |
 
 Done when: a long task finishes and the phone buzzes.
 
@@ -137,6 +137,9 @@ Done when: "any unread mail?" works.
 - One small test per non-trivial module.
 
 ## Status log
+- 2026-12-15: layers (decision 32): `tools/`, `providers/`, `registry.py`, `prompts.py` moved into `evie/src/`; rule core -> src -> services, utils anywhere, enforced by `test_layers.py` (checked: an upward import fails it). Rust ear started in `services/ear/` (wake word port of openWakeWord; build waits on the Windows SDK for linking). 227 tests.
+- 2026-12-15: layout (decision 32): `src/evie` -> `services/brain/evie` (flat), tests and scripts under `services/brain/`, `prompts.py` from core to providers; pyproject stays at the root (`packages = ["services/brain/evie"]`, pytest `testpaths`). `uv sync` re-installed Evie (and dropped hand-installed `speechrecognition`, put back with `uv pip`). 226 tests.
+- 2026-12-15: kill switch: Ctrl+Alt+Shift+K (Windows global hotkey) force-quits Evie from any window with `os._exit`; registration checked on this PC. Wake word decided: "Hey Evie", Rust ear next (decisions 9, 13). 226 tests.
 - 2026-12-15: Evie crashed at start with "Invalid device": `EVIE_MIC=Headset` matched only the 8 kHz Bluetooth hands-free entry while the WH-CH520 was not connected as a mic. Now every matching input is tried, then the default mic (with a notice); no mic at all is an error and a retry, not a crash. 225 tests.
 - 2026-12-15: any affirmative approves (user: there is no wake word, so "yes do it", "send it", "set it", "hey Evie yes", "haan bhej do", "theek hai" must all work); a "no" word anywhere (no, don't, cancel, wait, nahi, mat, band) blocks it, checked before close-spelling matches ("band karo" had matched "and").
 - 2026-12-15: Whisper heard "set it" as "Seteh it", so the strict yes refused it; and after a non-yes reply the model told the user to repeat yes although nothing was waiting. Now a yes may be a close spelling of a yes word (`is_yes`, difflib 0.75), the model is told nothing is waiting and to call the tool again, and "Yes, set it." is in the Whisper hint. 224 tests.

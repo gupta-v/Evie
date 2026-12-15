@@ -1,8 +1,8 @@
 # System tools
 
-Files: `tools/system/*.py`, `services/system/*.py`, `claude_hook.py`.
+Files: `src/tools/system/*.py`, `services/system/*.py`, `claude_hook.py`.
 
-## Apps (`services/system/apps.py`, `tools/system/apps.py`)
+## Apps (`services/system/apps.py`, `src/tools/system/apps.py`)
 
 **Idea.** Windows already keeps a list of every startable app (Start menu): Store apps, classic installs, shortcuts, Steam and Epic games. Use it, so no per-app code (the old Eva needed a function per app).
 
@@ -18,7 +18,7 @@ Files: `tools/system/*.py`, `services/system/*.py`, `claude_hook.py`.
 
 **Limits.** A newly installed app needs an Evie restart. Opening an app takes focus (a gaming mode must turn this off).
 
-## Browser (`tools/system/apps.py`)
+## Browser (`src/tools/system/apps.py`)
 
 **Idea.** Model text must never launch anything but a web page.
 
@@ -27,7 +27,7 @@ Files: `tools/system/*.py`, `services/system/*.py`, `claude_hook.py`.
 - `browser`: `default` uses Windows' default browser. `brave`, `chrome` or `edge` are looked up in the usual install folders and started with the URL as one argv item.
 - `search_in_browser`: Google results page, or Brave Search for `brave`.
 
-## Files (`services/system/files.py`, `tools/system/files.py`)
+## Files (`services/system/files.py`, `src/tools/system/files.py`)
 
 **Idea.** Let voice reach the user's documents, never the system or programs.
 
@@ -50,7 +50,7 @@ Files: `tools/system/*.py`, `services/system/*.py`, `claude_hook.py`.
 - `copy_to_clipboard(text)`, up to 2000 characters. The prompt drafts messages there instead of sending them.
 - **Now -> Telegram:** `send_to_my_phone(text)` and `send_file_to_my_phone(path)` post to the Telegram Bot API, only to `TELEGRAM_CHAT_ID`. Both are writes (ask first). Files up to 50 MB (Telegram's bot limit). Errors never include the URL, which contains the bot token.
 
-## Reminders (`services/system/reminders.py`, `tools/system/reminders.py`)
+## Reminders (`services/system/reminders.py`, `src/tools/system/reminders.py`)
 
 **Idea.** A reminder must arrive even if the PC, Evie and Hermes are all off at that time. ntfy's server can hold a message and deliver it later, so the schedule lives there, not on the PC (decision 31).
 
@@ -70,7 +70,7 @@ Files: `tools/system/*.py`, `services/system/*.py`, `claude_hook.py`.
 
 **Limits.** Up to 3 days ahead (longer ones: todo, Calendar).
 
-## Claude Code (`tools/system/coding.py`, `services/system/claude_sessions.py`, `claude_hook.py`)
+## Claude Code (`src/tools/system/coding.py`, `services/system/claude_sessions.py`, `claude_hook.py`)
 
 **Idea.** Heavy coding work runs in the real, unmodified Claude Code in a terminal the user can watch (decision 29). Evie only starts it, reports on it, and pings the phone.
 

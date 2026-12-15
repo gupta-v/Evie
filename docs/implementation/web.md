@@ -1,6 +1,6 @@
 # Web and info tools
 
-Files: `tools/web/lookup.py`, `tools/info/basic.py`, `services/web/websearch.py`, `weather.py`, `wikipedia.py`.
+Files: `src/tools/web/lookup.py`, `src/tools/info/basic.py`, `services/web/websearch.py`, `weather.py`, `wikipedia.py`.
 
 **Idea.** Answer, do not send the user to a screen. Every tool returns a short text the model turns into one or two spoken sentences: few clean results, no links read out.
 
@@ -40,5 +40,5 @@ Files: `tools/web/lookup.py`, `tools/info/basic.py`, `services/web/websearch.py`
 
 **Limits.** langchain-community is being sunset; the wrapper only calls the `wikipedia` package, which can replace it.
 
-## Time (`tools/info/basic.py`)
+## Time (`src/tools/info/basic.py`)
 - `get_time`: the local clock. The fast router answers "what time is it" without the model: a model without a clock tool once spent 45 s looking for one.
